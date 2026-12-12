@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-ink: #17172a;
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --shadow-soft: 0 1px 2px rgb(23 23 42 / 0.05), 0 12px 32px -12px rgb(23 23 42 / 0.14);
+}
+
+@layer base {
+  body { @apply bg-slate-50 text-ink antialiased; }
+  button:not(:disabled), select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+}
+
+@layer components {
+  .card { @apply rounded-2xl bg-white ring-1 ring-slate-900/5 shadow-soft; }
+  .btn, .btn-primary, .btn-soft { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition disabled:opacity-50; }
+  .btn-primary { @apply bg-primary text-white shadow-sm; }
+  .btn-primary:not(:disabled):hover { @apply bg-primary-hover; }
+  .btn-soft { @apply bg-slate-100 text-slate-700 hover:bg-slate-200; }
+  .input { @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15; }
+  .label { @apply mb-1.5 block text-sm font-medium text-slate-700; }
+  .page-title { @apply text-3xl font-bold tracking-tight; }
+  .alert-error { @apply rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700; }
+  .alert-success { @apply rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700; }
+  .badge { @apply inline-block rounded-full px-3 py-1 text-xs font-semibold capitalize; }
+  .table-head { @apply bg-slate-50 text-xs uppercase tracking-wide text-slate-500; }
+}
