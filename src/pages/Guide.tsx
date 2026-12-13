@@ -372,7 +372,7 @@ export function Guide() {
           <li>Email user tampil tersamar (misalnya <C>r***@example.com</C>), dan pencarian user hanya mencocokkan nama.</li>
           <li>
             Karena tidak bisa unggah, gambar barang baru boleh dikosongkan atau diisi alamat di <T>product-modal-image</T>, misalnya{' '}
-            <C>/products/football.jpg</C>.
+            <C>/products/football.jpg</C>. Gambar dari website lain ditolak (403).
           </li>
         </ul>
       </Section>
