@@ -47,6 +47,12 @@ export function AdminOrders() {
 
       {isLoading && <Spinner />}
 
+      {updateMutation.isError && (
+        <p role="alert" data-testid="admin-order-error" className="mb-4 rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          {(updateMutation.error as { response?: { data?: { error?: string } } }).response?.data?.error ?? 'Failed to update order status'}
+        </p>
+      )}
+
       <div className="card overflow-x-auto">
         <table className="w-full text-sm" data-testid="admin-orders-table">
           <thead className="table-head">
