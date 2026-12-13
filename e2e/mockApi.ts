@@ -78,11 +78,11 @@ export async function mockApi(page: Page, opts: MockOptions = {}) {
       if (method !== 'GET') return send(list[0]);
       const q = url.searchParams;
       const search = (q.get('search') ?? '').toLowerCase();
-      const ids = q.get('categoryId')?.split(',');
-      const min = Number(q.get('minPrice') ?? 0);
-      const max = Number(q.get('maxPrice') ?? Infinity);
+      const ids = q.get('categoryId')?.split(',').filter(Boolean);
+      const min = Number(q.get('minPrice') || 0);
+      const max = Number(q.get('maxPrice') || Infinity);
       const rows = list.filter((p) =>
-        p.name.toLowerCase().includes(search) && (!ids || ids.includes(p.category.id)) &&
+        p.name.toLowerCase().includes(search) && (!ids?.length || ids.includes(p.category.id)) &&
         Number(p.price) >= min && Number(p.price) <= max && (q.get('inStock') !== 'true' || p.stock > 0));
       const sort = q.get('sort');
       if (sort === 'name_asc' || sort === 'name_desc') rows.sort((a, b) => a.name.localeCompare(b.name) * (sort === 'name_asc' ? 1 : -1));
