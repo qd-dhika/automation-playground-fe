@@ -11,7 +11,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Props) {
   if (totalPages <= 1) return null;
   return (
     <div data-testid="pagination" className="mt-10 flex flex-wrap items-center justify-center gap-2">
-      <button onClick={() => onPageChange(currentPage - 1)} disabled={currentPage === 1} data-testid="pagination-prev" className={`${base} ${idle}`}>
+      <button onClick={() => onPageChange(Math.min(currentPage - 1, totalPages))} disabled={currentPage === 1} data-testid="pagination-prev" className={`${base} ${idle}`}>
         Prev
       </button>
       {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
@@ -24,7 +24,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Props) {
           {page}
         </button>
       ))}
-      <button onClick={() => onPageChange(currentPage + 1)} disabled={currentPage === totalPages} data-testid="pagination-next" className={`${base} ${idle}`}>
+      <button onClick={() => onPageChange(currentPage + 1)} disabled={currentPage >= totalPages} data-testid="pagination-next" className={`${base} ${idle}`}>
         Next
       </button>
       <span data-testid="page-info" className="ml-2 text-sm text-slate-500">Page {currentPage} of {totalPages}</span>

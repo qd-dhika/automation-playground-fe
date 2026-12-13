@@ -7,11 +7,11 @@ export const date = (value: string) =>
 export const ORDER_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
 
 export const STATUS_COLOR: Record<string, string> = {
-  pending: 'bg-amber-100 text-amber-800',
-  processing: 'bg-sky-100 text-sky-800',
-  shipped: 'bg-indigo-100 text-indigo-800',
-  delivered: 'bg-emerald-100 text-emerald-800',
-  cancelled: 'bg-rose-100 text-rose-800',
+  pending: 'bg-[#f8eecb] text-[#7a5a0a]',
+  processing: 'bg-[#e3eef9] text-[#1e4f7a]',
+  shipped: 'bg-[#ece6f6] text-[#533f85]',
+  delivered: 'bg-[#e5eedf] text-[#3f5f32]',
+  cancelled: 'bg-[#f9e2e2] text-[#8f2f2f]',
 };
 
 export const apiError = (err: unknown, fallback: string) =>
