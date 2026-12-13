@@ -1,6 +1,6 @@
 import { apiClient } from './client';
 
-export interface User { id: string; name: string; email: string; role: 'user' | 'admin'; }
+export interface User { id: string; name: string; email: string; role: 'user' | 'admin'; isDemo?: boolean; }
 
 export async function register(name: string, email: string, password: string): Promise<User> {
   const res = await apiClient.post('/auth/register', { name, email, password });

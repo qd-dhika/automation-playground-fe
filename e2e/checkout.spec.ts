@@ -100,6 +100,36 @@ test('the delivery date must be within the next 30 days', async ({ page }) => {
   await step(page, 'payment');
 });
 
+test('same day delivery takes no date or today only', async ({ page }) => {
+  await setup(page);
+  await toShipping(page);
+  const input = page.getByTestId('delivery-date-input');
+  await expect(page.getByTestId('delivery-date-hint')).toContainText('Jakarta time');
+  // A later day chosen for another method is refused after switching
+  await input.fill(jakartaDay(3));
+  await page.getByTestId('shipping-option-same_day').check();
+  await expect(input).toHaveAttribute('max', jakartaDay(0));
+  await next(page);
+  await expect(page.getByTestId('delivery-date-error')).toContainText('today');
+  await step(page, 'shipping');
+
+  await input.fill(jakartaDay(0));
+  await next(page);
+  await step(page, 'payment');
+  await back(page);
+  await input.fill('');
+  await next(page);
+  await step(page, 'payment');
+});
+
+test('other shipping methods still allow 30 days after trying same day', async ({ page }) => {
+  await setup(page);
+  await toShipping(page);
+  await page.getByTestId('shipping-option-same_day').check();
+  await page.getByTestId('shipping-option-express').check();
+  await expect(page.getByTestId('delivery-date-input')).toHaveAttribute('max', jakartaDay(30));
+});
+
 test('going back keeps what was entered', async ({ page }) => {
   await setup(page);
   await toShipping(page);

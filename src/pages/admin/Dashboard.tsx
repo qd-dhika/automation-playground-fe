@@ -1,10 +1,28 @@
-import { useQuery } from '@tanstack/react-query';
-import { fetchStats } from '../../api/admin';
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { fetchStats, resetDemoData } from '../../api/admin';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Spinner } from '../../components/Spinner';
-import { money } from '../../lib/format';
+import { apiError, money } from '../../lib/format';
+import { useAuthStore } from '../../store/auth';
+import { useToast } from '../../store/toast';
 
 export function AdminDashboard() {
   const { data: stats, isLoading } = useQuery({ queryKey: ['admin-stats'], queryFn: fetchStats });
+
+  const queryClient = useQueryClient();
+  const isDemo = useAuthStore((s) => !!s.user?.isDemo);
+  const toast = useToast((s) => s.show);
+  const [confirming, setConfirming] = useState(false);
+
+  const resetMutation = useMutation({
+    mutationFn: resetDemoData,
+    onSuccess: (message) => {
+      queryClient.invalidateQueries();
+      toast(message);
+    },
+    onError: (err) => toast(apiError(err, 'Failed to reset the data'), 'error'),
+  });
 
   if (isLoading) return <Spinner />;
 
@@ -17,7 +35,20 @@ export function AdminDashboard() {
 
   return (
     <div data-testid="admin-dashboard-page">
-      <h1 className="page-title mb-6">Dashboard</h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="page-title">Dashboard</h1>
+        {!isDemo && (
+          <button
+            type="button"
+            data-testid="admin-reset-btn"
+            onClick={() => setConfirming(true)}
+            disabled={resetMutation.isPending}
+            className="btn border border-[#8f2f2f] text-[#8f2f2f] hover:bg-[#f9e2e2]"
+          >
+            {resetMutation.isPending ? 'Resetting...' : 'Reset demo data'}
+          </button>
+        )}
+      </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => (
           <div key={card.testId} data-testid={card.testId} className={`rounded-2xl border border-line p-4 ${card.color}`}>
@@ -26,6 +57,14 @@ export function AdminDashboard() {
           </div>
         ))}
       </div>
+      <ConfirmDialog
+        open={confirming}
+        title="Reset demo data"
+        message="Orders, carts, registered accounts, added products and uploads will be removed. This cannot be undone."
+        confirmLabel="Reset"
+        onConfirm={() => { resetMutation.mutate(); setConfirming(false); }}
+        onCancel={() => setConfirming(false)}
+      />
     </div>
   );
 }

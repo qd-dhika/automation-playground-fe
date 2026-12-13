@@ -7,7 +7,9 @@ import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Pagination } from '../../components/Pagination';
 import { Spinner } from '../../components/Spinner';
 import { ProductImage } from '../../components/ProductImage';
-import { money } from '../../lib/format';
+import { apiError, money } from '../../lib/format';
+import { useAuthStore } from '../../store/auth';
+import { useToast } from '../../store/toast';
 import { categoryStyle } from '../../lib/categoryStyle';
 
 interface ProductForm { name: string; description: string; price: string; stock: string; categoryId: string; imageUrl: string; }
@@ -17,6 +19,8 @@ const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
 export function AdminProducts() {
   const queryClient = useQueryClient();
+  const isDemo = useAuthStore((s) => !!s.user?.isDemo);
+  const toast = useToast((s) => s.show);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [searchInput, setSearchInput] = useState('');
@@ -59,6 +63,7 @@ export function AdminProducts() {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => deleteAdminProduct(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin-products'] }),
+    onError: (err) => toast(apiError(err, 'Failed to delete product'), 'error'),
   });
 
   const uploadMutation = useMutation({
@@ -172,7 +177,8 @@ export function AdminProducts() {
                         imageUrl: product.imageUrl,
                       })}
                       data-testid="admin-product-edit-btn"
-                      className="text-xs font-semibold text-primary hover:underline"
+                      disabled={isDemo && product.isBuiltIn}
+                      className="text-xs font-semibold text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-40 disabled:no-underline"
                     >
                       Edit
                     </button>
@@ -180,7 +186,8 @@ export function AdminProducts() {
                       <button
                         onClick={() => setDeletingId(product.id)}
                         data-testid="admin-product-delete-btn"
-                        className="text-xs font-semibold text-[#8f2f2f] hover:underline"
+                        disabled={isDemo && product.isBuiltIn}
+                        className="text-xs font-semibold text-[#8f2f2f] hover:underline disabled:cursor-not-allowed disabled:opacity-40 disabled:no-underline"
                       >
                         Delete
                       </button>
@@ -274,14 +281,14 @@ export function AdminProducts() {
             <label className="label">Image (optional)</label>
             <div className="flex flex-wrap items-center gap-3">
               <ProductImage src={form.imageUrl} alt="Preview" className="h-16 w-16 shrink-0 rounded-lg border border-line bg-slate-100" />
-              <label className="btn-soft cursor-pointer">
+              <label className={`btn-soft ${isDemo ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}>
                 {uploadMutation.isPending ? 'Uploading...' : 'Upload photo'}
                 <input
                   type="file"
                   accept={IMAGE_TYPES.join(',')}
                   data-testid="product-modal-upload"
                   onChange={handleFile}
-                  disabled={uploadMutation.isPending}
+                  disabled={isDemo || uploadMutation.isPending}
                   className="sr-only"
                 />
               </label>

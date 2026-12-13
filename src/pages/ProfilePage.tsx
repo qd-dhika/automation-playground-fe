@@ -32,6 +32,7 @@ export function ProfilePage() {
 
   // Pre-fill form with current profile values when loaded.
   // Keyed on these two fields only: a new avatar must not overwrite unsaved edits.
+  const isDemo = !!profile?.isDemo;
   const savedName = profile?.name;
   const savedEmail = profile?.email;
   useEffect(() => {
@@ -40,13 +41,14 @@ export function ProfilePage() {
   }, [savedName, savedEmail]);
 
   const updateMutation = useMutation({
-    mutationFn: () => updateProfile({ name: name || undefined, email: email || undefined }),
+    // The email of a shared demo account is fixed, so it is not sent at all
+    mutationFn: () => updateProfile({ name: name || undefined, email: isDemo ? undefined : email || undefined }),
     onSuccess: (data) => {
       queryClient.setQueryData(['profile'], data);
       // Also update Zustand auth store so navbar reflects new name/email
       if (accessToken && refreshToken) {
         setAuth(
-          { id: data.id, name: data.name, email: data.email, role: data.role as 'user' | 'admin' },
+          { id: data.id, name: data.name, email: data.email, role: data.role as 'user' | 'admin', isDemo: data.isDemo },
           accessToken,
           refreshToken
         );
@@ -119,7 +121,7 @@ export function ProfilePage() {
               accept={AVATAR_TYPES.join(',')}
               data-testid="avatar-input"
               onChange={handleAvatar}
-              disabled={avatarMutation.isPending}
+              disabled={avatarMutation.isPending || (isDemo && profile.role === 'admin')}
               className="sr-only"
             />
           </label>
@@ -142,6 +144,11 @@ export function ProfilePage() {
         </div>
 
         <h3 className="font-medium mb-3">Edit Profile</h3>
+        {isDemo && (
+          <p data-testid="demo-account-notice" className="mb-3 rounded-xl bg-[#f8eecb] px-4 py-3 text-sm text-[#7a5a0a]">
+            This is a shared demo account, so its email and password cannot be changed.
+          </p>
+        )}
         {editSuccess && (
           <p data-testid="edit-profile-success" className="alert-success mb-3">
             {editSuccess}
@@ -170,12 +177,13 @@ export function ProfilePage() {
               data-testid="edit-email-input"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="input"
+              disabled={isDemo}
+              className="input disabled:bg-slate-100 disabled:text-slate-500"
             />
           </div>
           <button
             onClick={() => updateMutation.mutate()}
-            disabled={updateMutation.isPending || (!name && !email)}
+            disabled={updateMutation.isPending || (!name && (isDemo || !email))}
             data-testid="edit-profile-btn"
             className="btn-primary"
           >
@@ -205,7 +213,8 @@ export function ProfilePage() {
               data-testid="current-password-input"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="input"
+              disabled={isDemo}
+              className="input disabled:bg-slate-100"
             />
           </div>
           <div>
@@ -216,12 +225,13 @@ export function ProfilePage() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Min. 8 characters"
-              className="input"
+              disabled={isDemo}
+              className="input disabled:bg-slate-100"
             />
           </div>
           <button
             onClick={() => passwordMutation.mutate()}
-            disabled={passwordMutation.isPending || !currentPassword || newPassword.length < 8}
+            disabled={isDemo || passwordMutation.isPending || !currentPassword || newPassword.length < 8}
             data-testid="change-password-btn"
             className="btn-primary"
           >

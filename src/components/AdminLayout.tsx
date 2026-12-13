@@ -4,7 +4,7 @@ import { useAuthStore } from '../store/auth';
 import { logout } from '../api/auth';
 
 export function AdminLayout() {
-  const { refreshToken, clearAuth } = useAuthStore();
+  const { user, refreshToken, clearAuth } = useAuthStore();
   const navigate = useNavigate();
 
   async function handleLogout() {
@@ -22,6 +22,13 @@ export function AdminLayout() {
           <button onClick={handleLogout} data-testid="admin-logout-btn" className="text-sm font-medium text-[#8f2f2f] hover:underline">Logout</button>
         </header>
         <main className="flex-1 p-4 md:p-6">
+          {user?.isDemo && (
+            <p data-testid="demo-admin-banner" className="mb-4 rounded-xl bg-[#f8eecb] px-4 py-3 text-sm text-[#7a5a0a]">
+              You are signed in as the demo admin. You can view everything, add products, edit or delete added products and
+              change order status. Built-in products, users, image uploads and the data reset are read-only, and user emails
+              are hidden.
+            </p>
+          )}
           <Outlet />
         </main>
       </div>

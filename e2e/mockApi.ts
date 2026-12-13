@@ -23,6 +23,7 @@ export const products = names.map((name, i) => ({
   category: categories[i % categories.length],
   categoryId: categories[i % categories.length].id,
   isActive: true,
+  isBuiltIn: true,
   deletedAt: null,
   createdAt: '2026-01-01T00:00:00.000Z',
 }));
@@ -34,6 +35,8 @@ export interface MockOptions {
   /** Replace the product list, e.g. to add a long name or an unknown category */
   products?: typeof products;
   userName?: string;
+  /** Sign in as one of the shared demo accounts */
+  demo?: boolean;
 }
 
 const meta = (total: number, page: number, limit: number) => ({ page, limit, total, totalPages: Math.ceil(total / limit) });
@@ -44,7 +47,8 @@ export async function mockApi(page: Page, opts: MockOptions = {}) {
   const user = {
     id: 'u-1',
     name: opts.userName ?? (role === 'admin' ? 'Admin User' : 'Regular User'),
-    email: `${role}@example.com`,
+    email: opts.demo ? (role === 'admin' ? 'demo-admin@example.com' : 'user@example.com') : `${role}@example.com`,
+    isDemo: !!opts.demo,
     role: role === 'admin' ? 'admin' : 'user',
     avatarUrl: null as string | null,
   };
@@ -102,6 +106,7 @@ export async function mockApi(page: Page, opts: MockOptions = {}) {
     if (path.startsWith('/orders/')) return send(order);
     if (path === '/profile/avatar') return send({ ...user, avatarUrl: '/favicon.svg' });
     if (path === '/profile') return send(user);
+    if (path === '/admin/reset') return send({ message: 'Demo data has been reset' });
     if (path === '/admin/stats') return send({ totalUsers: 2, totalProducts: list.length, totalOrders: 1, totalRevenue: '39.98' });
     if (path === '/admin/users') {
       return paged([

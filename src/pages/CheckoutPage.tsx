@@ -43,6 +43,8 @@ export function CheckoutPage() {
   const paid = paidCents === totalCents;
   const paymentOk = paymentMethod !== 'card' || paid;
   const window30 = deliveryWindow();
+  const sameDay = shippingMethod === 'same_day';
+  const lastDate = sameDay ? window30.min : window30.max;
   const index = STEPS.indexOf(step);
 
   // The cart can change under the review step
@@ -56,8 +58,8 @@ export function CheckoutPage() {
 
   function invalid(): string {
     if (step === 'address' && address.trim().length < 5) return 'Please enter a valid shipping address (min. 5 characters)';
-    if (step === 'shipping' && deliveryDate && (deliveryDate < window30.min || deliveryDate > window30.max))
-      return 'Choose a date from today up to 30 days ahead';
+    if (step === 'shipping' && deliveryDate && (deliveryDate < window30.min || deliveryDate > lastDate))
+      return sameDay ? 'Same day delivery is for today only. Pick today or leave the date empty' : 'Choose a date from today up to 30 days ahead';
     if (step === 'payment' && !paymentOk) return 'Pay with the card form before continuing';
     if (step === 'review' && !accepted) return 'Please accept the Terms & Conditions';
     return '';
@@ -149,7 +151,7 @@ export function CheckoutPage() {
                 <h2 className="mb-4 font-semibold">Shipping Method</h2>
                 <div className="space-y-2">
                   {SHIPPING.map((option) => (
-                    <OptionRow key={option.id} name="shipping" testId={`shipping-option-${option.id}`} checked={shippingMethod === option.id} onChange={() => setShippingMethod(option.id)}>
+                    <OptionRow key={option.id} name="shipping" testId={`shipping-option-${option.id}`} checked={shippingMethod === option.id} onChange={() => { setShippingMethod(option.id); setStepError(''); }}>
                       <span>{option.label}</span>
                       <span className="font-semibold">{option.fee ? money(option.fee) : 'Free'}</span>
                     </OptionRow>
@@ -162,10 +164,14 @@ export function CheckoutPage() {
                   data-testid="delivery-date-input"
                   value={deliveryDate}
                   min={window30.min}
-                  max={window30.max}
+                  max={lastDate}
+                  aria-describedby="delivery-date-hint"
                   onChange={(e) => { setDeliveryDate(e.target.value); setStepError(''); }}
                   className="input"
                 />
+                <p id="delivery-date-hint" data-testid="delivery-date-hint" className="mt-1.5 text-xs text-muted">
+                  Dates are Jakarta time (WIB).{sameDay && ' Same day delivery: today or no date.'}
+                </p>
                 {errorText('delivery-date-error')}
               </>
             )}

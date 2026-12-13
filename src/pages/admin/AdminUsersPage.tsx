@@ -4,9 +4,14 @@ import { fetchAdminUsers, updateAdminUser, deleteAdminUser } from '../../api/adm
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Pagination } from '../../components/Pagination';
 import { Spinner } from '../../components/Spinner';
+import { apiError } from '../../lib/format';
+import { useAuthStore } from '../../store/auth';
+import { useToast } from '../../store/toast';
 
 export function AdminUsers() {
   const queryClient = useQueryClient();
+  const isDemo = useAuthStore((s) => !!s.user?.isDemo);
+  const toast = useToast((s) => s.show);
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
@@ -21,11 +26,13 @@ export function AdminUsers() {
     mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
       updateAdminUser(id, { isActive }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin-users'] }),
+    onError: (err) => toast(apiError(err, 'Failed to update user'), 'error'),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => deleteAdminUser(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin-users'] }),
+    onError: (err) => toast(apiError(err, 'Failed to delete user'), 'error'),
   });
 
   return (
@@ -45,7 +52,7 @@ export function AdminUsers() {
           data-testid="admin-users-search"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
-          placeholder="Search by name or email..."
+          placeholder={isDemo ? 'Search by name...' : 'Search by name or email...'}
           className="input flex-1"
         />
         <button
@@ -109,7 +116,8 @@ export function AdminUsers() {
                           toggleMutation.mutate({ id: user.id, isActive: !user.isActive })
                         }
                         data-testid={`admin-user-toggle-btn-${user.id}`}
-                        className="text-xs font-semibold text-primary hover:underline"
+                        disabled={isDemo}
+                        className="text-xs font-semibold text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-40 disabled:no-underline"
                       >
                         {user.isActive ? 'Deactivate' : 'Activate'}
                       </button>
@@ -118,7 +126,8 @@ export function AdminUsers() {
                       <button
                         onClick={() => setDeletingId(user.id)}
                         data-testid={`admin-user-delete-btn-${user.id}`}
-                        className="text-xs font-semibold text-[#8f2f2f] hover:underline"
+                        disabled={isDemo}
+                        className="text-xs font-semibold text-[#8f2f2f] hover:underline disabled:cursor-not-allowed disabled:opacity-40 disabled:no-underline"
                       >
                         Delete
                       </button>

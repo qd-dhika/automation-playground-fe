@@ -24,11 +24,15 @@ export function Navbar() {
   return (
     <nav data-testid="navbar" className="sticky top-0 z-40 border-b border-line bg-surface">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-3 py-2 sm:px-4 sm:py-3">
-        <Link to="/" data-testid="navbar-logo" className="flex items-center gap-2 text-xl font-bold tracking-tight">
+        <Link to="/" data-testid="navbar-logo" className="flex items-center gap-2 text-lg font-bold tracking-tight sm:text-xl">
           <img src="/favicon.svg" alt="" className="h-8 w-8" />
           Shop<span className="-ml-2 text-primary">Playground</span>
         </Link>
-        <CategoryMenu />
+        {/* Tighter on phones, so that the logo, Categories and Guide stay on one line at 360px */}
+        <div className="flex items-center max-sm:[&_button]:px-1.5 max-sm:[&_button]:text-[13px]">
+          <CategoryMenu />
+          <NavLink to="/panduan" data-testid="panduan-link" className={link}>Guide</NavLink>
+        </div>
         <HeaderSearch />
         <div className="flex w-full min-w-0 flex-wrap items-center sm:w-auto sm:gap-1">
           <NavLink to="/" end data-testid="navbar-home" className={link}>Products</NavLink>

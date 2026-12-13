@@ -5,6 +5,7 @@ export interface Profile {
   name: string;
   email: string;
   role: string;
+  isDemo?: boolean;
   avatarUrl: string | null;
   createdAt?: string;
 }

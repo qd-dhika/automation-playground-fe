@@ -6,6 +6,8 @@ interface User {
   name: string;
   email: string;
   role: 'user' | 'admin';
+  /** Missing in sessions stored before the shared demo accounts */
+  isDemo?: boolean;
 }
 
 interface AuthState {

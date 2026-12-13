@@ -16,6 +16,7 @@ import { OrderDetailPage } from './pages/OrderDetailPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { PaymentFrame } from './pages/PaymentFrame';
 import { Terms } from './pages/Terms';
+import { Guide } from './pages/Guide';
 import { ToastHost } from './components/ToastHost';
 import { AdminDashboard } from './pages/admin/Dashboard';
 import { AdminProducts } from './pages/admin/Products';
@@ -36,6 +37,7 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/terms" element={<Terms />} />
+            <Route path="/panduan" element={<Guide />} />
 
             <Route element={<PrivateRoute />}>
               <Route path="/cart" element={<Cart />} />

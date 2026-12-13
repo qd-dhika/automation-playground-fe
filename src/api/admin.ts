@@ -8,7 +8,7 @@ export interface AdminStats {
 export interface AdminProduct {
   id: string; name: string; description: string; price: string;
   stock: number; imageUrl: string | null; isActive: boolean;
-  deletedAt: string | null; category: { id: string; name: string };
+  deletedAt: string | null; category: { id: string; name: string }; isBuiltIn?: boolean;
 }
 
 export interface AdminUser {
@@ -20,6 +20,11 @@ export interface AdminOrder {
   id: string; total: string; status: string; shippingAddress: string; createdAt: string;
   user: { id: string; name: string; email: string };
   items: { id: string; quantity: number; price: string; product: { name: string } }[];
+}
+
+export async function resetDemoData(): Promise<string> {
+  const res = await apiClient.post('/admin/reset');
+  return res.data.data.message;
 }
 
 export async function fetchStats(): Promise<AdminStats> {
