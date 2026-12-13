@@ -121,7 +121,7 @@ export function AdminProducts() {
               <tr key={product.id} data-testid="admin-product-row" className="hover:bg-slate-50">
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
-                    <ProductImage src={product.imageUrl} alt="" className="h-11 w-11 shrink-0 rounded-lg bg-slate-100" />
+                    <ProductImage src={product.imageUrl} name={product.name} alt="" className="h-11 w-11 shrink-0 rounded-lg bg-slate-100" />
                     <span className="font-medium">{product.name}</span>
                   {product.deletedAt && <span className="text-xs text-rose-500">(deleted)</span>}
                     </div>
