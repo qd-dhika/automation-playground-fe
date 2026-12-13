@@ -21,7 +21,7 @@ export function HeaderSearch() {
     // Remounting on a new term keeps the box in step with the address bar
     <form key={current} onSubmit={handleSearch} data-testid="search-form" role="search" className="order-last flex w-full gap-2 md:order-none md:w-auto md:flex-1">
       <input name="q" type="text" data-testid="search-input" aria-label="Search products" defaultValue={current} placeholder="Search products..." className="input min-w-0" />
-      <button type="submit" data-testid="search-btn" className="btn-primary">Search</button>
+      <button type="submit" data-testid="search-btn" className="btn-primary shrink-0">Search</button>
     </form>
   );
 }

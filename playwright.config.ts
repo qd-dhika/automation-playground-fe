@@ -11,7 +11,7 @@ export default defineConfig({
   reporter: 'list',
   use: { baseURL: `http://localhost:${port}`, viewport: { width: 1440, height: 900 } },
   webServer: {
-    command: `npm run build -- --outDir ${outDir} && npm run preview -- --outDir ${outDir} --port ${port} --strictPort`,
+    command: `npm run build -- --outDir ${outDir} && npm run preview -- --outDir ${outDir} --port ${port} --strictPort --bypass-lock`,
     url: `http://localhost:${port}`,
     env: { VITE_API_URL: '/api' },
     timeout: 120_000,

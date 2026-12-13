@@ -23,9 +23,9 @@ export function AdminOrders() {
 
   return (
     <div data-testid="admin-orders-page">
-      <h1 className="page-title mb-6">Orders</h1>
+      <h1 className="page-title mb-4">Orders</h1>
 
-      <div className="mb-6">
+      <div className="mb-4">
         <select
           data-testid="admin-order-status-filter"
           value={statusFilter}
@@ -48,7 +48,7 @@ export function AdminOrders() {
       {isLoading && <Spinner />}
 
       {updateMutation.isError && (
-        <p role="alert" data-testid="admin-order-error" className="mb-4 rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <p role="alert" data-testid="admin-order-error" className="mb-4 alert-error">
           {(updateMutation.error as { response?: { data?: { error?: string } } }).response?.data?.error ?? 'Failed to update order status'}
         </p>
       )}
@@ -57,12 +57,12 @@ export function AdminOrders() {
         <table className="w-full text-sm" data-testid="admin-orders-table">
           <thead className="table-head">
             <tr>
-              <th className="px-4 py-3 text-left">Order ID</th>
-              <th className="px-4 py-3 text-left">Customer</th>
-              <th className="px-4 py-3 text-right">Total</th>
-              <th className="px-4 py-3 text-center">Status</th>
-              <th className="px-4 py-3 text-left">Date</th>
-              <th className="px-4 py-3 text-center">Update Status</th>
+              <th className="px-4 py-2.5 text-left">Order ID</th>
+              <th className="px-4 py-2.5 text-left">Customer</th>
+              <th className="px-4 py-2.5 text-right">Total</th>
+              <th className="px-4 py-2.5 text-center">Status</th>
+              <th className="px-4 py-2.5 text-left">Date</th>
+              <th className="px-4 py-2.5 text-center">Update Status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -72,30 +72,30 @@ export function AdminOrders() {
                 data-testid={`admin-order-row-${order.id}`}
                 className="hover:bg-slate-50"
               >
-                <td className="px-4 py-3 font-mono text-xs text-gray-500">
+                <td className="px-4 py-2.5 font-mono text-xs whitespace-nowrap text-muted">
                   #{order.id.slice(0, 8)}
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-2.5">
                   {order.user?.name ?? '—'}
                   <br />
-                  <span className="text-xs text-gray-500">{order.user?.email ?? ''}</span>
+                  <span className="text-xs text-muted">{order.user?.email ?? ''}</span>
                 </td>
-                <td className="px-4 py-3 text-right font-semibold">
+                <td className="px-4 py-2.5 text-right font-semibold whitespace-nowrap">
                   {money(order.total)}
                 </td>
-                <td className="px-4 py-3 text-center">
+                <td className="px-4 py-2.5 text-center">
                   <span
                     className={`badge ${
-                      STATUS_COLOR[order.status] ?? 'bg-gray-100 text-gray-800'
+                      STATUS_COLOR[order.status] ?? 'bg-slate-100 text-slate-700'
                     }`}
                   >
                     {order.status}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-gray-600 text-xs">
+                <td className="px-4 py-2.5 text-xs whitespace-nowrap text-muted">
                   {date(order.createdAt)}
                 </td>
-                <td className="px-4 py-3 text-center">
+                <td className="px-4 py-2.5 text-center">
                   <select
                     data-testid={`admin-order-status-select-${order.id}`}
                     value={order.status}
@@ -117,7 +117,7 @@ export function AdminOrders() {
           </tbody>
         </table>
         {data?.data.length === 0 && (
-          <p data-testid="empty-state" className="text-center py-8 text-gray-500">
+          <p data-testid="empty-state" className="py-8 text-center text-muted">
             No orders found.
           </p>
         )}

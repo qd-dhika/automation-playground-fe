@@ -9,9 +9,9 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
             <img key={slug} src={`/products/${slug}.jpg`} alt="" className="aspect-square w-full rounded-2xl" />
           ))}
         </div>
-        <p className="text-lg font-semibold">Good things, delivered to your door.</p>
+        <p className="text-sm font-medium">Good things, delivered to your door.</p>
       </div>
-      <div className="p-8 md:p-10">
+      <div className="min-w-0 p-6 md:p-10">
         <h1 className="page-title">{title}</h1>
         <p className="mt-2 mb-6 text-sm text-slate-500">{subtitle}</p>
         {children}

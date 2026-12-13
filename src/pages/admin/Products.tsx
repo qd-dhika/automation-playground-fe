@@ -7,6 +7,7 @@ import { Pagination } from '../../components/Pagination';
 import { Spinner } from '../../components/Spinner';
 import { ProductImage } from '../../components/ProductImage';
 import { money } from '../../lib/format';
+import { categoryStyle } from '../../lib/categoryStyle';
 
 interface ProductForm { name: string; description: string; price: string; stock: string; categoryId: string; imageUrl: string; }
 const emptyForm: ProductForm = { name: '', description: '', price: '', stock: '', categoryId: '', imageUrl: '' };
@@ -101,7 +102,7 @@ export function AdminProducts() {
 
   return (
     <div data-testid="admin-products-page">
-      <div className="flex justify-between items-center mb-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="page-title">Products</h1>
         <button onClick={openCreate} data-testid="admin-products-add-btn" className="btn-primary">
           + Add Product
@@ -109,7 +110,7 @@ export function AdminProducts() {
       </div>
 
       {/* Search */}
-      <form onSubmit={(e) => { e.preventDefault(); setSearch(searchInput); setPage(1); }} className="flex gap-2 mb-6">
+      <form onSubmit={(e) => { e.preventDefault(); setSearch(searchInput); setPage(1); }} className="flex gap-2 mb-4">
         <input
           type="text"
           data-testid="admin-products-search"
@@ -128,33 +129,35 @@ export function AdminProducts() {
         <table data-testid="admin-products-table" className="w-full text-sm">
           <thead className="table-head">
             <tr>
-              <th className="px-4 py-3 text-left">Name</th>
-              <th className="px-4 py-3 text-left">Category</th>
-              <th className="px-4 py-3 text-right">Price</th>
-              <th className="px-4 py-3 text-right">Stock</th>
-              <th className="px-4 py-3 text-center">Status</th>
-              <th className="px-4 py-3 text-center">Actions</th>
+              <th className="px-4 py-2.5 text-left">Name</th>
+              <th className="px-4 py-2.5 text-left">Category</th>
+              <th className="px-4 py-2.5 text-right">Price</th>
+              <th className="px-4 py-2.5 text-right">Stock</th>
+              <th className="px-4 py-2.5 text-center">Status</th>
+              <th className="px-4 py-2.5 text-center">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {data?.data.map((product) => (
               <tr key={product.id} data-testid="admin-product-row" className="hover:bg-slate-50">
-                <td className="px-4 py-3">
+                <td className="min-w-52 px-4 py-2.5 sm:min-w-64">
                   <div className="flex items-center gap-3">
-                    <ProductImage src={product.imageUrl} name={product.name} alt="" className="h-11 w-11 shrink-0 rounded-lg bg-slate-100" />
+                    <ProductImage src={product.imageUrl} name={product.name} alt="" className="h-10 w-10 shrink-0 rounded-lg border border-line bg-slate-100" />
                     <span className="font-medium">{product.name}</span>
-                  {product.deletedAt && <span className="text-xs text-rose-500">(deleted)</span>}
+                  {product.deletedAt && <span className="text-xs text-[#8f2f2f]">(deleted)</span>}
                     </div>
                 </td>
-                <td className="px-4 py-3 text-gray-600">{product.category.name}</td>
-                <td className="px-4 py-3 text-right">{money(product.price)}</td>
-                <td className="px-4 py-3 text-right">{product.stock}</td>
-                <td className="px-4 py-3 text-center">
-                  <span className={`px-2 py-1 rounded-full text-xs ${product.isActive && !product.deletedAt ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                <td className="px-4 py-2.5 whitespace-nowrap">
+                  <span className="badge" style={categoryStyle(product.category.name)}>{product.category.name}</span>
+                </td>
+                <td className="px-4 py-2.5 text-right whitespace-nowrap">{money(product.price)}</td>
+                <td className="px-4 py-2.5 text-right">{product.stock}</td>
+                <td className="px-4 py-2.5 text-center">
+                  <span className={`badge ${product.isActive && !product.deletedAt ? 'bg-[#e5eedf] text-[#3f5f32]' : 'bg-[#f9e2e2] text-[#8f2f2f]'}`}>
                     {product.deletedAt ? 'Deleted' : product.isActive ? 'Active' : 'Inactive'}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-center">
+                <td className="px-4 py-2.5 text-center">
                   <div className="flex gap-2 justify-center">
                     <button
                       onClick={() => openEdit({
@@ -167,7 +170,7 @@ export function AdminProducts() {
                         imageUrl: product.imageUrl,
                       })}
                       data-testid="admin-product-edit-btn"
-                      className="text-blue-600 hover:underline text-xs"
+                      className="text-xs font-semibold text-primary hover:underline"
                     >
                       Edit
                     </button>
@@ -175,7 +178,7 @@ export function AdminProducts() {
                       <button
                         onClick={() => { if (confirm('Delete this product?')) deleteMutation.mutate(product.id); }}
                         data-testid="admin-product-delete-btn"
-                        className="text-red-600 hover:underline text-xs"
+                        className="text-xs font-semibold text-[#8f2f2f] hover:underline"
                       >
                         Delete
                       </button>
@@ -187,7 +190,7 @@ export function AdminProducts() {
           </tbody>
         </table>
         {data?.data.length === 0 && (
-          <p data-testid="empty-state" className="text-center py-8 text-gray-500">No products found.</p>
+          <p data-testid="empty-state" className="py-8 text-center text-muted">No products found.</p>
         )}
       </div>
 
@@ -196,7 +199,7 @@ export function AdminProducts() {
       {/* Create/Edit Modal */}
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={editingId ? 'Edit Product' : 'Add Product'} testId="product-modal">
         <form onSubmit={handleSubmit} data-testid="product-form" className="space-y-3">
-          {formError && <p data-testid="product-form-error" className="text-red-600 text-sm">{formError}</p>}
+          {formError && <p data-testid="product-form-error" className="alert-error">{formError}</p>}
           <div>
             <label className="label">Name</label>
             <input
@@ -258,8 +261,8 @@ export function AdminProducts() {
           </div>
           <div>
             <label className="label">Image (optional)</label>
-            <div className="flex items-center gap-3">
-              <ProductImage src={form.imageUrl} alt="Preview" className="h-16 w-16 shrink-0 rounded-lg bg-slate-100" />
+            <div className="flex flex-wrap items-center gap-3">
+              <ProductImage src={form.imageUrl} alt="Preview" className="h-16 w-16 shrink-0 rounded-lg border border-line bg-slate-100" />
               <label className="btn-soft cursor-pointer">
                 {uploadMutation.isPending ? 'Uploading...' : 'Upload photo'}
                 <input

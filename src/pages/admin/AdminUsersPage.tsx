@@ -28,7 +28,7 @@ export function AdminUsers() {
 
   return (
     <div data-testid="admin-users-page">
-      <h1 className="page-title mb-6">Users</h1>
+      <h1 className="page-title mb-4">Users</h1>
 
       <form
         onSubmit={(e) => {
@@ -36,7 +36,7 @@ export function AdminUsers() {
           setSearch(searchInput);
           setPage(1);
         }}
-        className="flex gap-2 mb-6"
+        className="flex gap-2 mb-4"
       >
         <input
           type="text"
@@ -61,11 +61,11 @@ export function AdminUsers() {
         <table className="w-full text-sm" data-testid="admin-users-table">
           <thead className="table-head">
             <tr>
-              <th className="px-4 py-3 text-left">Name</th>
-              <th className="px-4 py-3 text-left">Email</th>
-              <th className="px-4 py-3 text-center">Role</th>
-              <th className="px-4 py-3 text-center">Status</th>
-              <th className="px-4 py-3 text-center">Actions</th>
+              <th className="px-4 py-2.5 text-left">Name</th>
+              <th className="px-4 py-2.5 text-left">Email</th>
+              <th className="px-4 py-2.5 text-center">Role</th>
+              <th className="px-4 py-2.5 text-center">Status</th>
+              <th className="px-4 py-2.5 text-center">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -75,31 +75,31 @@ export function AdminUsers() {
                 data-testid={`admin-user-row-${user.id}`}
                 className="hover:bg-slate-50"
               >
-                <td className="px-4 py-3">{user.name}</td>
-                <td className="px-4 py-3 text-gray-600">{user.email}</td>
-                <td className="px-4 py-3 text-center">
+                <td className="min-w-36 px-4 py-2.5 font-medium sm:min-w-48">{user.name}</td>
+                <td className="px-4 py-2.5 text-muted">{user.email}</td>
+                <td className="px-4 py-2.5 text-center">
                   <span
-                    className={`px-2 py-1 rounded-full text-xs ${
+                    className={`badge ${
                       user.role === 'admin'
-                        ? 'bg-purple-100 text-purple-700'
-                        : 'bg-gray-100 text-gray-700'
+                        ? 'bg-[#ece6f6] text-[#533f85]'
+                        : 'bg-slate-100 text-slate-700'
                     }`}
                   >
                     {user.role}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-center">
+                <td className="px-4 py-2.5 text-center">
                   <span
-                    className={`px-2 py-1 rounded-full text-xs ${
+                    className={`badge ${
                       user.isActive && !user.deletedAt
-                        ? 'bg-green-100 text-green-700'
-                        : 'bg-red-100 text-red-700'
+                        ? 'bg-[#e5eedf] text-[#3f5f32]'
+                        : 'bg-[#f9e2e2] text-[#8f2f2f]'
                     }`}
                   >
                     {user.deletedAt ? 'Deleted' : user.isActive ? 'Active' : 'Inactive'}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-center">
+                <td className="px-4 py-2.5 text-center">
                   <div className="flex gap-2 justify-center">
                     {!user.deletedAt && (
                       <button
@@ -107,7 +107,7 @@ export function AdminUsers() {
                           toggleMutation.mutate({ id: user.id, isActive: !user.isActive })
                         }
                         data-testid={`admin-user-toggle-btn-${user.id}`}
-                        className="text-blue-600 hover:underline text-xs"
+                        className="text-xs font-semibold text-primary hover:underline"
                       >
                         {user.isActive ? 'Deactivate' : 'Activate'}
                       </button>
@@ -118,7 +118,7 @@ export function AdminUsers() {
                           if (confirm('Delete this user?')) deleteMutation.mutate(user.id);
                         }}
                         data-testid={`admin-user-delete-btn-${user.id}`}
-                        className="text-red-600 hover:underline text-xs"
+                        className="text-xs font-semibold text-[#8f2f2f] hover:underline"
                       >
                         Delete
                       </button>
@@ -130,7 +130,7 @@ export function AdminUsers() {
           </tbody>
         </table>
         {data?.data.length === 0 && (
-          <p data-testid="empty-state" className="text-center py-8 text-gray-500">
+          <p data-testid="empty-state" className="py-8 text-center text-muted">
             No users found.
           </p>
         )}

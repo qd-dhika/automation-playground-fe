@@ -9,12 +9,12 @@ const links = [
 
 export function AdminSidebar() {
   return (
-    <aside data-testid="admin-sidebar" className="shrink-0 bg-ink md:min-h-screen md:w-60">
-      <div className="flex items-center gap-2 border-b border-white/10 p-5">
-        <img src="/favicon.svg" alt="" className="h-8 w-8" />
-        <span className="text-lg font-bold text-white">Admin Panel</span>
+    <aside data-testid="admin-sidebar" className="shrink-0 bg-ink md:min-h-screen md:w-56">
+      <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
+        <img src="/favicon.svg" alt="" className="h-7 w-7" />
+        <span className="font-bold text-white">Admin Panel</span>
       </div>
-      <nav className="flex flex-wrap gap-1 p-4 md:flex-col">
+      <nav className="flex flex-wrap gap-1 p-2 md:flex-col md:p-3">
         {links.map((link) => (
           <NavLink
             key={link.to}
@@ -22,7 +22,7 @@ export function AdminSidebar() {
             end={link.to === '/admin'}
             data-testid={link.testId}
             className={({ isActive }) =>
-              `block rounded-xl px-4 py-2.5 text-sm font-medium transition ${isActive ? 'bg-primary text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`
+              `block rounded-xl px-3 py-2 text-sm font-medium transition-colors ${isActive ? 'bg-primary text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`
             }
           >
             {link.label}

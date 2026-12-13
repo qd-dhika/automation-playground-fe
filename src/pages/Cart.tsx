@@ -6,7 +6,7 @@ import { ProductImage } from '../components/ProductImage';
 import { EmptyState } from '../components/EmptyState';
 import { apiError, money } from '../lib/format';
 
-const qtyButton = 'flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-lg hover:bg-slate-200 disabled:opacity-40';
+const qtyButton = 'flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-surface text-lg hover:bg-slate-100 disabled:opacity-40';
 
 export function Cart() {
   const queryClient = useQueryClient();
@@ -36,12 +36,12 @@ export function Cart() {
       )}
 
       {items && items.length > 0 && (
-        <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
-          <div className="space-y-4">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="min-w-0 space-y-3">
             {items.map((item) => (
-              <div key={item.id} data-testid="cart-item" className="card flex flex-wrap items-center gap-4 p-4">
+              <div key={item.id} data-testid="cart-item" className="card flex flex-wrap items-center gap-3 p-3 sm:gap-4 sm:p-4">
                 <Link to={`/products/${item.product.id}`} className="shrink-0">
-                  <ProductImage src={item.product.imageUrl} alt={item.product.name} className="h-24 w-24 rounded-xl bg-slate-100" />
+                  <ProductImage src={item.product.imageUrl} alt={item.product.name} className="h-20 w-20 rounded-xl bg-slate-100" />
                 </Link>
                 <div className="min-w-36 flex-1">
                   <p data-testid="cart-item-name" className="truncate font-semibold">{item.product.name}</p>
@@ -64,19 +64,19 @@ export function Cart() {
                     aria-label="Increase quantity"
                   >+</button>
                 </div>
-                <p className="w-24 text-right font-bold">{money(parseFloat(item.product.price) * item.quantity)}</p>
+                <p className="ml-auto min-w-20 text-right font-bold">{money(parseFloat(item.product.price) * item.quantity)}</p>
                 <button
                   data-testid="cart-item-remove"
                   onClick={() => removeMutation.mutate(item.id)}
                   disabled={removeMutation.isPending}
-                  className="rounded-lg px-2 py-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"
+                  className="rounded-lg px-2 py-1 text-slate-500 hover:bg-[#f9e2e2] hover:text-[#8f2f2f] disabled:opacity-40"
                   aria-label="Remove item"
                 >✕</button>
               </div>
             ))}
           </div>
 
-          <div className="card p-6">
+          <div className="card min-w-0 p-5">
             <p className="text-sm text-slate-500">Order Total</p>
             <p data-testid="cart-total" className="mt-1 text-3xl font-bold">{money(total)}</p>
             <button data-testid="cart-checkout-btn" onClick={() => navigate('/checkout')} className="btn-primary mt-5 w-full">

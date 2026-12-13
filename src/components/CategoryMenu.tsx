@@ -27,7 +27,7 @@ export function CategoryMenu() {
         Categories <span aria-hidden="true">▾</span>
       </button>
       {open && (
-        <div className="absolute left-0 top-full z-50 w-56 pt-1">
+        <div className="absolute right-0 top-full z-50 w-56 pt-1 md:right-auto md:left-0">
           <ul data-testid="category-menu" className="card p-1.5">
             {categories?.map((cat) => (
               <li key={cat.id}>

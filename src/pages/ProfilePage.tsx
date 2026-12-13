@@ -72,28 +72,28 @@ export function ProfilePage() {
   if (!profile) return <p data-testid="error-message" className="alert-error">Failed to load profile.</p>;
 
   return (
-    <div data-testid="profile-page" className="max-w-2xl mx-auto space-y-8">
+    <div data-testid="profile-page" className="max-w-2xl mx-auto space-y-6">
       <h1 className="page-title">My Profile</h1>
 
       {/* Current Profile Info */}
-      <div className="card p-6 md:p-8">
-        <h2 className="font-semibold text-gray-700 mb-4">Personal Information</h2>
+      <div className="card p-5 md:p-6">
+        <h2 className="font-semibold mb-4">Personal Information</h2>
         <div className="space-y-2 mb-6">
-          <p className="text-sm text-gray-600">
-            <span className="font-medium text-gray-500">Name: </span>
+          <p className="text-sm wrap-anywhere">
+            <span className="font-medium text-muted">Name: </span>
             <span data-testid="profile-name">{profile.name}</span>
           </p>
-          <p className="text-sm text-gray-600">
-            <span className="font-medium text-gray-500">Email: </span>
+          <p className="text-sm wrap-anywhere">
+            <span className="font-medium text-muted">Email: </span>
             <span data-testid="profile-email">{profile.email}</span>
           </p>
-          <p className="text-sm text-gray-600">
-            <span className="font-medium text-gray-500">Role: </span>
+          <p className="text-sm wrap-anywhere">
+            <span className="font-medium text-muted">Role: </span>
             <span data-testid="profile-role">{profile.role}</span>
           </p>
         </div>
 
-        <h3 className="font-medium text-gray-700 mb-3">Edit Profile</h3>
+        <h3 className="font-medium mb-3">Edit Profile</h3>
         {editSuccess && (
           <p data-testid="edit-profile-success" className="alert-success mb-3">
             {editSuccess}
@@ -137,8 +137,8 @@ export function ProfilePage() {
       </div>
 
       {/* Change Password */}
-      <div className="card p-6 md:p-8">
-        <h2 className="font-semibold text-gray-700 mb-4">Change Password</h2>
+      <div className="card p-5 md:p-6">
+        <h2 className="font-semibold mb-4">Change Password</h2>
         {passwordSuccess && (
           <p data-testid="change-password-success" className="alert-success mb-3">
             {passwordSuccess}

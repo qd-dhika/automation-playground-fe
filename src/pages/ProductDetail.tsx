@@ -7,6 +7,7 @@ import { useAuthStore } from '../store/auth';
 import { Spinner } from '../components/Spinner';
 import { ProductImage } from '../components/ProductImage';
 import { apiError, money } from '../lib/format';
+import { categoryStyle } from '../lib/categoryStyle';
 
 export function ProductDetail() {
   const { id } = useParams<{ id: string }>();
@@ -45,17 +46,17 @@ export function ProductDetail() {
     <div data-testid="product-detail-page" className="mx-auto max-w-5xl">
       <button onClick={() => navigate(-1)} data-testid="back-btn" className="mb-4 text-sm font-medium text-primary hover:underline">← Back</button>
 
-      <div className="card grid gap-8 p-6 md:grid-cols-2 md:p-8">
-        <div className="aspect-square overflow-hidden rounded-2xl bg-slate-100">
+      <div className="card grid gap-6 p-4 sm:p-6 md:grid-cols-2 md:gap-8">
+        <div className="aspect-square min-w-0 overflow-hidden rounded-2xl" style={{ backgroundColor: categoryStyle(product.category.name).backgroundColor }}>
           <ProductImage src={product.imageUrl} alt={product.name} className="h-full w-full" />
         </div>
 
-        <div className="flex flex-col justify-center gap-4">
-          <span data-testid="product-detail-category" className="text-xs font-semibold uppercase tracking-wider text-primary">{product.category.name}</span>
-          <h1 data-testid="product-name" className="page-title">{product.name}</h1>
-          <p data-testid="product-price" className="text-4xl font-bold">{money(product.price)}</p>
-          <p data-testid="product-description" className="text-slate-600">{product.description}</p>
-          <p data-testid="product-detail-stock" className={`text-sm font-semibold ${product.stock > 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+        <div className="flex min-w-0 flex-col justify-center gap-4">
+          <span data-testid="product-detail-category" className="badge self-start" style={categoryStyle(product.category.name)}>{product.category.name}</span>
+          <h1 data-testid="product-name" className="page-title wrap-anywhere">{product.name}</h1>
+          <p data-testid="product-price" className="text-3xl font-bold">{money(product.price)}</p>
+          <p data-testid="product-description" className="text-slate-600 wrap-anywhere">{product.description}</p>
+          <p data-testid="product-detail-stock" className={`text-sm font-semibold ${product.stock > 0 ? 'text-[#3f5f32]' : 'text-[#8f2f2f]'}`}>
             {product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
           </p>
 
@@ -77,7 +78,7 @@ export function ProductDetail() {
 
           {message && <p data-testid="add-to-cart-message" className={message.ok ? 'alert-success' : 'alert-error'}>{message.text}</p>}
 
-          <button onClick={handleAddToCart} disabled={adding || product.stock === 0} data-testid="add-to-cart-btn" className="btn-primary py-3.5! text-base!">
+          <button onClick={handleAddToCart} disabled={adding || product.stock === 0} data-testid="add-to-cart-btn" className="btn-primary py-3!">
             {adding ? 'Adding...' : 'Add to Cart'}
           </button>
         </div>

@@ -60,7 +60,7 @@ export function Register() {
             className="input"
             placeholder="Your Name"
           />
-          {errors.name && <p data-testid="register-name-error" className="text-rose-600 text-xs mt-1">{errors.name}</p>}
+          {errors.name && <p data-testid="register-name-error" className="text-[#8f2f2f] text-xs mt-1">{errors.name}</p>}
         </div>
         <div>
           <label htmlFor="email" className="label">Email</label>
@@ -73,7 +73,7 @@ export function Register() {
             className="input"
             placeholder="you@example.com"
           />
-          {errors.email && <p data-testid="register-email-error" className="text-rose-600 text-xs mt-1">{errors.email}</p>}
+          {errors.email && <p data-testid="register-email-error" className="text-[#8f2f2f] text-xs mt-1">{errors.email}</p>}
         </div>
         <div>
           <label htmlFor="password" className="label">Password</label>
@@ -86,7 +86,7 @@ export function Register() {
             className="input"
             placeholder="Min. 8 characters"
           />
-          {errors.password && <p data-testid="register-password-error" className="text-rose-600 text-xs mt-1">{errors.password}</p>}
+          {errors.password && <p data-testid="register-password-error" className="text-[#8f2f2f] text-xs mt-1">{errors.password}</p>}
         </div>
         <button
           type="submit"
