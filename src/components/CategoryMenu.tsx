@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { fetchCategories } from '../api/products';
@@ -6,13 +6,21 @@ import { categoryStyle } from '../lib/categoryStyle';
 
 export function CategoryMenu() {
   const [open, setOpen] = useState(false);
+  // A mouse hovers before it clicks, so the first click after a hover must not close the menu again
+  const openedByHover = useRef(false);
+
+  function toggle() {
+    if (openedByHover.current) openedByHover.current = false;
+    else setOpen((value) => !value);
+  }
   const { data: categories } = useQuery({ queryKey: ['categories'], queryFn: fetchCategories });
 
   return (
     <div
       className="relative"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      // Touch screens report a hover on tap too; only a real mouse opens by hovering
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse' && !open) { openedByHover.current = true; setOpen(true); } }}
+      onPointerLeave={(e) => { if (e.pointerType === 'mouse') { openedByHover.current = false; setOpen(false); } }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
       onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
     >
@@ -20,8 +28,7 @@ export function CategoryMenu() {
         type="button"
         data-testid="category-menu-btn"
         aria-expanded={open}
-        // A keyboard "click" has no click count: it toggles. A mouse click follows a hover, so it only opens.
-        onClick={(e) => setOpen(e.detail === 0 ? !open : true)}
+        onClick={toggle}
         className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
       >
         Categories <span aria-hidden="true">▾</span>

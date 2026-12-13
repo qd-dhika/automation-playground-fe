@@ -50,7 +50,15 @@ export function Home() {
 
       {isLoading && <Spinner />}
       {isError && <p data-testid="error-message" className="alert-error text-center">Failed to load products.</p>}
-      {data && data.data.length === 0 && <EmptyState testId="empty-state" title="No products found." />}
+      {data && data.data.length === 0 && (
+        <EmptyState testId="empty-state" title="No products found.">
+          {page > 1 && (
+            <button type="button" data-testid="first-page-btn" onClick={() => setFilters({ page: 1 })} className="btn-soft">
+              Back to page 1
+            </button>
+          )}
+        </EmptyState>
+      )}
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
         {data?.data.map((product) => (
