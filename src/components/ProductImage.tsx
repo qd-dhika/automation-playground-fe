@@ -1,15 +1,20 @@
 const FALLBACK = '/products/placeholder.svg';
 
-// Artwork shipped in public/products, used when a seeded product has no imageUrl in the database
+// Photos shipped in public/products, used when a seeded product has no imageUrl in the database
 const BUNDLED = new Set([
-  'air-fryer', 'bluetooth-speaker', 'clean-code', 'coffee-maker', 'cotton-t-shirt', 'denim-jacket',
-  'mechanical-keyboard', 'running-shoes', 'the-pragmatic-programmer', 'usb-c-hub',
-  'wireless-headphones', 'yoga-mat',
+  'wireless-headphones', 'mechanical-keyboard', 'usb-c-hub', 'running-shoes',
+  'yoga-mat', 'cotton-t-shirt', 'denim-jacket', 'clean-code',
+  'the-pragmatic-programmer', 'coffee-maker', 'air-fryer', 'bluetooth-speaker',
+  'smart-watch', 'wireless-mouse', 'portable-power-bank', 'instant-camera',
+  'desk-lamp', 'hooded-sweatshirt', 'slim-chino-pants', 'canvas-sneakers',
+  'leather-backpack', 'wool-beanie', 'the-quiet-garden', 'cooking-at-home',
+  'cast-iron-skillet', 'ceramic-mug-set', 'electric-kettle', 'blender',
+  'dumbbell-set', 'insulated-water-bottle', 'tennis-racket', 'football',
 ]);
 
 function bundledArt(name: string) {
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  return BUNDLED.has(slug) ? `/products/${slug}.svg` : FALLBACK;
+  return BUNDLED.has(slug) ? `/products/${slug}.jpg` : FALLBACK;
 }
 
 interface Props { src?: string | null; alt: string; name?: string; className?: string; testId?: string; }

@@ -6,7 +6,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
       <div className="hidden flex-col justify-center gap-6 bg-linear-to-br from-indigo-600 via-violet-600 to-fuchsia-500 p-10 text-white md:flex">
         <div className="grid grid-cols-2 gap-4">
           {['wireless-headphones', 'running-shoes', 'clean-code', 'coffee-maker'].map((slug) => (
-            <img key={slug} src={`/products/${slug}.svg`} alt="" className="aspect-square w-full rounded-2xl shadow-xl" />
+            <img key={slug} src={`/products/${slug}.jpg`} alt="" className="aspect-square w-full rounded-2xl shadow-xl" />
           ))}
         </div>
         <p className="text-lg font-semibold">Good things, delivered to your door.</p>

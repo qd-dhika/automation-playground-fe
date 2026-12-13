@@ -42,7 +42,7 @@ export function Home() {
         </div>
         <div className="hidden justify-end gap-4 md:flex">
           {HERO.map(([slug, label, tilt]) => (
-            <img key={slug} src={`/products/${slug}.svg`} alt={label} className={`aspect-square w-1/3 max-w-44 rounded-3xl shadow-2xl ${tilt}`} />
+            <img key={slug} src={`/products/${slug}.jpg`} alt={label} className={`aspect-square w-1/3 max-w-44 rounded-3xl shadow-2xl ${tilt}`} />
           ))}
         </div>
       </section>
