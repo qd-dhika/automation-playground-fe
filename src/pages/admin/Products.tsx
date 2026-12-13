@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { fetchAdminProducts, createAdminProduct, updateAdminProduct, deleteAdminProduct } from '../../api/admin';
+import { fetchAdminProducts, createAdminProduct, updateAdminProduct, deleteAdminProduct, uploadProductImage } from '../../api/admin';
 import { fetchCategories } from '../../api/products';
 import { Modal } from '../../components/Modal';
 import { Pagination } from '../../components/Pagination';
@@ -10,6 +10,8 @@ import { money } from '../../lib/format';
 
 interface ProductForm { name: string; description: string; price: string; stock: string; categoryId: string; imageUrl: string; }
 const emptyForm: ProductForm = { name: '', description: '', price: '', stock: '', categoryId: '', imageUrl: '' };
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
 export function AdminProducts() {
   const queryClient = useQueryClient();
@@ -55,6 +57,24 @@ export function AdminProducts() {
     mutationFn: (id: string) => deleteAdminProduct(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin-products'] }),
   });
+
+  const uploadMutation = useMutation({
+    mutationFn: uploadProductImage,
+    onSuccess: (url) => setForm((current) => ({ ...current, imageUrl: url })),
+    onError: (err: { response?: { data?: { error?: string } } }) => {
+      setFormError(err.response?.data?.error || 'Failed to upload image');
+    },
+  });
+
+  function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!IMAGE_TYPES.includes(file.type)) return setFormError('Only JPG, PNG or WebP images are allowed');
+    if (file.size > MAX_IMAGE_BYTES) return setFormError('Image must be 2 MB or smaller');
+    setFormError('');
+    uploadMutation.mutate(file);
+  }
 
   function openCreate() {
     setEditingId(null);
@@ -237,15 +257,29 @@ export function AdminProducts() {
             </select>
           </div>
           <div>
-            <label className="label">Image URL (optional)</label>
+            <label className="label">Image (optional)</label>
             <div className="flex items-center gap-3">
-              <ProductImage src={form.imageUrl} alt="Preview" className="h-12 w-12 shrink-0 rounded-lg bg-slate-100" />
+              <ProductImage src={form.imageUrl} alt="Preview" className="h-16 w-16 shrink-0 rounded-lg bg-slate-100" />
+              <label className="btn-soft cursor-pointer">
+                {uploadMutation.isPending ? 'Uploading...' : 'Upload photo'}
+                <input
+                  type="file"
+                  accept={IMAGE_TYPES.join(',')}
+                  data-testid="product-modal-upload"
+                  onChange={handleFile}
+                  disabled={uploadMutation.isPending}
+                  className="sr-only"
+                />
+              </label>
+              <span className="text-xs text-slate-500">JPG, PNG or WebP, max 2 MB</span>
+            </div>
+            <div className="mt-2">
               <input
                 type="text"
                 data-testid="product-modal-image"
                 value={form.imageUrl}
                 onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                placeholder="https://... or /products/name.svg"
+                placeholder="or paste an image URL"
                 className="input"
               />
             </div>
@@ -253,7 +287,7 @@ export function AdminProducts() {
           <div className="flex gap-3 pt-2">
             <button
               type="submit"
-              disabled={saveMutation.isPending}
+              disabled={saveMutation.isPending || uploadMutation.isPending}
               data-testid="product-modal-submit"
               className="btn-primary flex-1"
             >

@@ -32,6 +32,11 @@ export async function fetchAdminProducts(params: { search?: string; categoryId?:
   return { data: res.data.data, meta: res.data.meta };
 }
 
+export async function uploadProductImage(file: File): Promise<string> {
+  const res = await apiClient.post('/admin/uploads', file, { headers: { 'Content-Type': file.type } });
+  return res.data.data.url;
+}
+
 export async function createAdminProduct(data: { name: string; description: string; price: number; stock: number; imageUrl?: string; categoryId: string }): Promise<AdminProduct> {
   const res = await apiClient.post('/admin/products', data);
   return res.data.data;
