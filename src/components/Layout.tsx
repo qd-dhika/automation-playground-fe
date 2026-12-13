@@ -13,7 +13,7 @@ export function Layout() {
           <span className="font-semibold text-ink">ShopPlayground</span>
           <span>A demo store for automation testing</span>
           <span className="flex gap-4">
-            <Link to="/panduan" data-testid="panduan-link" className="font-medium text-primary hover:underline">Practice guide</Link>
+            <Link to="/guide" data-testid="panduan-link" className="font-medium text-primary hover:underline">Practice guide</Link>
             <a href="/api/docs/" target="_blank" rel="noreferrer" data-testid="api-docs-link" className="font-medium text-primary hover:underline">API docs</a>
           </span>
         </div>

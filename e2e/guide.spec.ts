@@ -3,11 +3,22 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { mockApi } from './mockApi';
 
-test('a guest can open the guide, which is written in Indonesian', async ({ page }) => {
+test('a guest can open the guide, which is written in English', async ({ page }) => {
   await mockApi(page);
-  await page.goto('/panduan');
-  await expect(page).toHaveURL('/panduan');
-  await expect(page.getByTestId('panduan-page')).toHaveAttribute('lang', 'id');
+  await page.goto('/guide');
+  await expect(page).toHaveURL('/guide');
+  const guide = page.getByTestId('panduan-page');
+  await expect(guide).toHaveAttribute('lang', 'en');
+  await expect(guide.getByRole('heading', { level: 1 })).toHaveText('Practice guide');
+  const text = await guide.innerText();
+  expect(text).not.toMatch(/\b(yang|dan|dengan|tidak|kamu|barang|klik|buka)\b/i);
+});
+
+test('the old Indonesian address still leads to the guide', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/panduan#api');
+  await expect(page).toHaveURL('/guide#api');
+  await expect(page.getByTestId('panduan-page')).toBeVisible();
 });
 
 for (const role of ['guest', 'user', 'admin'] as const) {
@@ -16,7 +27,7 @@ for (const role of ['guest', 'user', 'admin'] as const) {
     for (const area of ['navbar', 'footer']) {
       await page.goto('/');
       await page.getByTestId(area).getByTestId('panduan-link').click();
-      await expect(page).toHaveURL('/panduan');
+      await expect(page).toHaveURL('/guide');
       await expect(page.getByTestId('panduan-page')).toBeVisible();
     }
   });
@@ -33,9 +44,9 @@ test('the footer link opens the guide at its top', async ({ page }) => {
 
 test('the guide gives the demo accounts, the test cards and the API links', async ({ page }) => {
   await mockApi(page);
-  await page.goto('/panduan');
+  await page.goto('/guide');
   const guide = page.getByTestId('panduan-page');
-  for (const text of ['user@example.com', 'User123!', 'demo-admin@example.com', 'Demo123!', '4111 1111 1111 1111', '4000 0000 0000 0002', '4000 0000 0000 0044', '03.00 WIB']) {
+  for (const text of ['user@example.com', 'User123!', 'demo-admin@example.com', 'Demo123!', '4111 1111 1111 1111', '4000 0000 0000 0002', '4000 0000 0000 0044', '03:00 WIB']) {
     await expect(guide).toContainText(text);
   }
   await expect(guide.locator('a[href="/api/docs/"]')).toHaveAttribute('target', '_blank');
@@ -44,7 +55,7 @@ test('the guide gives the demo accounts, the test cards and the API links', asyn
 
 test('the guide never gives away the main admin', async ({ page }) => {
   await mockApi(page);
-  await page.goto('/panduan');
+  await page.goto('/guide');
   const text = await page.getByTestId('panduan-page').innerText();
   expect(text).not.toMatch(/(?<!demo-)admin@example\.com/i);
   expect(text).not.toContain('Admin123');
@@ -59,7 +70,7 @@ const source = (dir = 'src'): string =>
 
 test('every test id and page the guide names exists', async ({ page }) => {
   await mockApi(page);
-  await page.goto('/panduan');
+  await page.goto('/guide');
   const code = source();
   // Test ids built at run time, such as `shipping-option-${option.id}`
   const patterns = [...code.matchAll(/(?:data-testid|testId)=\{`([^`]+)`\}/g)]
@@ -83,7 +94,7 @@ for (const width of [390, 1440]) {
   test(`the guide fits ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await mockApi(page);
-    await page.goto('/panduan');
+    await page.goto('/guide');
     await expect(page.getByTestId('panduan-page')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     // Wide tables must not hide text either

@@ -31,7 +31,7 @@ export function Navbar() {
         {/* Tighter on phones, so that the logo, Categories and Guide stay on one line at 360px */}
         <div className="flex items-center max-sm:[&_button]:px-1.5 max-sm:[&_button]:text-[13px]">
           <CategoryMenu />
-          <NavLink to="/panduan" data-testid="panduan-link" className={link}>Guide</NavLink>
+          <NavLink to="/guide" data-testid="panduan-link" className={link}>Guide</NavLink>
         </div>
         <HeaderSearch />
         <div className="flex w-full min-w-0 flex-wrap items-center sm:w-auto sm:gap-1">

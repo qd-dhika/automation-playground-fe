@@ -53,7 +53,7 @@ function Scenario({ title, steps, expected }: { title: string; steps: ReactNode[
       <ol className="mt-2 list-decimal space-y-1 pl-5">
         {steps.map((step, i) => <li key={i}>{step}</li>)}
       </ol>
-      <p className="mt-2"><strong>Hasil yang diharapkan:</strong> {expected}</p>
+      <p className="mt-2"><strong>Expected result:</strong> {expected}</p>
     </div>
   );
 }
@@ -61,16 +61,16 @@ function Scenario({ title, steps, expected }: { title: string; steps: ReactNode[
 const list = 'list-disc space-y-1.5 pl-5';
 
 const CONTENTS = [
-  ['tentang', 'Apa ini'],
-  ['akun', 'Akun demo'],
-  ['kartu', 'Kartu uji'],
-  ['dasar', 'Latihan dasar'],
-  ['menengah', 'Latihan menengah'],
-  ['lanjutan', 'Latihan lanjutan'],
+  ['about', 'What this is'],
+  ['accounts', 'Demo accounts'],
+  ['cards', 'Test cards'],
+  ['basic', 'Basic practice'],
+  ['intermediate', 'Intermediate practice'],
+  ['advanced', 'Advanced practice'],
   ['api', 'API'],
-  ['admin-demo', 'Admin demo'],
-  ['batasan', 'Reset & batas request'],
-  ['skrip', 'Kalau skrip lama gagal'],
+  ['demo-admin', 'Demo admin'],
+  ['limits', 'Reset & request limits'],
+  ['old-scripts', 'If old scripts fail'],
 ];
 
 export function Guide() {
@@ -83,343 +83,345 @@ export function Guide() {
   }, [hash]);
 
   return (
-    <div data-testid="panduan-page" lang="id" className="mx-auto max-w-4xl space-y-4 text-sm leading-6">
+    <div data-testid="panduan-page" lang="en" className="mx-auto max-w-4xl space-y-4 text-sm leading-6">
       <div>
-        <h1 className="page-title">Panduan Latihan</h1>
-        <p className="mt-1 text-muted">Buat QA yang mau latihan automation testing, baik lewat UI maupun API.</p>
+        <h1 className="page-title">Practice guide</h1>
+        <p className="mt-1 text-muted">For QA engineers who want to practise test automation, through the UI or the API.</p>
       </div>
 
-      <nav aria-label="Daftar isi" className="card flex flex-wrap gap-x-4 gap-y-1 p-4">
+      <nav aria-label="Contents" className="card flex flex-wrap gap-x-4 gap-y-1 p-4">
         {CONTENTS.map(([id, label]) => (
           <a key={id} href={`#${id}`} className="font-medium text-primary hover:underline">{label}</a>
         ))}
       </nav>
 
-      <Section id="tentang" title="Apa ini">
+      <Section id="about" title="What this is">
         <p>
-          ShopPlayground itu toko pura-pura untuk latihan testing. Tidak ada barang yang dikirim, tidak ada uang yang berpindah, dan tidak ada email
-          yang dikirim. Silakan diacak-acak. Jangan pakai data pribadi asli, apalagi nomor kartu asli.
+          ShopPlayground is a pretend shop for practising testing. Nothing is shipped, no money moves and no email is sent. Feel free to break
+          things. Do not use real personal data, and above all no real card numbers.
         </p>
         <Table
-          head={['Halaman', 'Isinya', 'Perlu login?']}
+          head={['Page', 'What is on it', 'Login needed?']}
           rows={[
-            [<R>/</R>, 'Daftar barang, pencarian, filter, urutan', 'Tidak'],
-            [<R>/products/:id</R>, 'Detail barang dan tambah ke keranjang', 'Tidak (menambah: ya)'],
-            [<R>/register</R>, 'Daftar akun', 'Tidak'],
-            [<R>/login</R>, 'Masuk', 'Tidak'],
-            [<R>/cart</R>, 'Keranjang', 'Ya'],
-            [<R>/checkout</R>, 'Checkout bertahap', 'Ya'],
-            [<R>/orders</R>, 'Daftar order', 'Ya'],
-            [<R>/orders/:id</R>, 'Detail order dan unduh invoice', 'Ya'],
-            [<R>/profile</R>, 'Nama, email, password, foto', 'Ya'],
-            [<R>/terms</R>, 'Syarat & ketentuan', 'Tidak'],
-            [<R>/admin</R>, 'Dashboard admin, barang, user, order', 'Akun admin'],
+            [<R>/</R>, 'Product list, search, filters, sorting', 'No'],
+            [<R>/products/:id</R>, 'Product detail and add to cart', 'No (to add: yes)'],
+            [<R>/register</R>, 'Create an account', 'No'],
+            [<R>/login</R>, 'Sign in', 'No'],
+            [<R>/cart</R>, 'Cart', 'Yes'],
+            [<R>/checkout</R>, 'Step-by-step checkout', 'Yes'],
+            [<R>/orders</R>, 'Order list', 'Yes'],
+            [<R>/orders/:id</R>, 'Order detail and invoice download', 'Yes'],
+            [<R>/profile</R>, 'Name, email, password, photo', 'Yes'],
+            [<R>/terms</R>, 'Terms & conditions', 'No'],
+            [<R>/admin</R>, 'Admin dashboard, products, users, orders', 'Admin account'],
           ]}
         />
         <p>
-          Elemen penting punya atribut <C>data-testid</C>, jadi di Playwright cukup <C>page.getByTestId('login-submit-btn')</C>. Yang sering dipakai di
-          banyak halaman: <T>loading</T> (masih memuat), <T>error-message</T> (gagal memuat), <T>empty-state</T> (data kosong), <T>toast</T>{' '}
-          (notifikasi yang hilang sendiri setelah sekitar 4 detik), dan <T>confirm-dialog</T> (konfirmasi sebelum menghapus, dengan{' '}
-          <T>confirm-ok-btn</T> dan <T>confirm-cancel-btn</T>).
+          Important elements carry a <C>data-testid</C> attribute, so in Playwright <C>page.getByTestId('login-submit-btn')</C> is enough. These
+          appear on many pages: <T>loading</T> (still loading), <T>error-message</T> (failed to load), <T>empty-state</T> (no data),{' '}
+          <T>toast</T> (a notice that disappears by itself after about 4 seconds) and <T>confirm-dialog</T> (asked before deleting, with{' '}
+          <T>confirm-ok-btn</T> and <T>confirm-cancel-btn</T>).
         </p>
       </Section>
 
-      <Section id="akun" title="Akun demo">
+      <Section id="accounts" title="Demo accounts">
         <Table
-          head={['Akun', 'Email', 'Password']}
+          head={['Account', 'Email', 'Password']}
           rows={[
-            ['User biasa', <C>user@example.com</C>, <C>User123!</C>],
-            ['Admin demo', <C>demo-admin@example.com</C>, <C>Demo123!</C>],
+            ['Shopper', <C>user@example.com</C>, <C>User123!</C>],
+            ['Demo admin', <C>demo-admin@example.com</C>, <C>Demo123!</C>],
           ]}
         />
         <ul className={list}>
           <li>
-            Dua akun ini <strong>dipakai bareng-bareng</strong>. Isi keranjang, daftar order, dan namanya bisa berubah gara-gara orang lain yang lagi
-            latihan di waktu yang sama.
+            Both accounts are <strong>shared by everyone</strong>. The cart, the order list and the name can change because someone else is
+            practising at the same time.
           </li>
-          <li>Password dan email akun demo tidak bisa diubah (server menjawab 403). Di halaman profil ada keterangannya (<T>demo-account-notice</T>).</li>
+          <li>The password and email of a demo account cannot be changed (the server answers 403). The profile page says so (<T>demo-account-notice</T>).</li>
           <li>
-            Biar tes stabil, <strong>daftar akun sendiri</strong> di <R>/register</R>: nama, email karangan, password minimal 8 karakter. Setelah
-            daftar kamu diarahkan ke halaman login.
+            For stable tests, <strong>register your own account</strong> at <R>/register</R>: a name, a made-up email and a password of at least 8
+            characters. After registering you are sent to the login page.
           </li>
         </ul>
       </Section>
 
-      <Section id="kartu" title="Kartu uji (pembayaran palsu)">
+      <Section id="cards" title="Test cards (fake payment)">
         <p>
-          Di langkah pembayaran pilih <strong>Card</strong> (<T>payment-method-card</T>). Form kartunya ada di dalam <strong>iframe</strong>{' '}
-          (<T>payment-frame</T>), jadi di Playwright pakai <C>page.frameLocator('[data-testid="payment-frame"]')</C>.
+          On the payment step choose <strong>Card</strong> (<T>payment-method-card</T>). The card form sits inside an <strong>iframe</strong>{' '}
+          (<T>payment-frame</T>), so in Playwright use <C>page.frameLocator('[data-testid="payment-frame"]')</C>.
         </p>
         <Table
-          head={['Nomor kartu', 'Hasil']}
+          head={['Card number', 'Result']}
           rows={[
-            [<C>4111 1111 1111 1111</C>, 'Sukses: "Payment successful"'],
-            [<C>4000 0000 0000 0002</C>, 'Ditolak: "Payment declined"'],
-            [<C>4000 0000 0000 0044</C>, '"Processing payment..." dulu, sukses setelah 5 detik'],
+            [<C>4111 1111 1111 1111</C>, 'Success: "Payment successful"'],
+            [<C>4000 0000 0000 0002</C>, 'Declined: "Payment declined"'],
+            [<C>4000 0000 0000 0044</C>, '"Processing payment..." first, success after 5 seconds'],
           ]}
         />
         <p>
-          Expiry format <C>MM/YY</C> dan belum lewat (misalnya <C>12/39</C>), CVC 3 angka. Nomor di luar tabel ditolak. Isian di dalam iframe:{' '}
-          <T>pay-card-number</T>, <T>pay-expiry</T>, <T>pay-cvc</T>, <T>pay-btn</T>, dan hasilnya di <T>pay-status</T>.
+          Expiry is <C>MM/YY</C> and must not be in the past (for example <C>12/39</C>), CVC is 3 digits. Numbers not in the table are declined.
+          Fields inside the iframe: <T>pay-card-number</T>, <T>pay-expiry</T>, <T>pay-cvc</T>, <T>pay-btn</T>, with the result in{' '}
+          <T>pay-status</T>.
         </p>
       </Section>
 
-      <Section id="dasar" title="Latihan dasar">
+      <Section id="basic" title="Basic practice">
         <Scenario
-          title="1. Login berhasil dan gagal"
+          title="1. Successful and failed login"
           steps={[
-            <>Buka <R>/login</R>, isi <T>login-email-input</T> dan <T>login-password-input</T> dengan akun user, klik <T>login-submit-btn</T>.</>,
-            <>Logout lewat <T>navbar-logout-btn</T>, lalu login lagi dengan password yang salah.</>,
-            <>Coba kirim form dengan email kosong.</>,
+            <>Open <R>/login</R>, fill <T>login-email-input</T> and <T>login-password-input</T> with the shopper account, click <T>login-submit-btn</T>.</>,
+            <>Log out with <T>navbar-logout-btn</T>, then log in again with a wrong password.</>,
+            <>Submit the form with an empty email.</>,
           ]}
-          expected={<>Login benar pindah ke halaman depan dan <T>navbar-profile</T> muncul. Password salah menampilkan <T>login-error-message</T> "Invalid credentials". Email kosong menampilkan "Email is required".</>}
+          expected={<>A correct login goes to the home page and <T>navbar-profile</T> appears. A wrong password shows <T>login-error-message</T> "Invalid credentials". An empty email shows "Email is required".</>}
         />
         <Scenario
-          title="2. Validasi form daftar"
+          title="2. Registration form validation"
           steps={[
-            <>Buka <R>/register</R>, klik <T>register-submit-btn</T> tanpa mengisi apa pun.</>,
-            <>Isi email tanpa "@" dan password kurang dari 8 karakter.</>,
-            <>Daftar pakai <C>user@example.com</C>.</>,
+            <>Open <R>/register</R> and click <T>register-submit-btn</T> without filling anything in.</>,
+            <>Enter an email without "@" and a password shorter than 8 characters.</>,
+            <>Register with <C>user@example.com</C>.</>,
           ]}
-          expected={<>Muncul <T>register-name-error</T>, <T>register-email-error</T>, <T>register-password-error</T>. Email yang sudah terpakai menampilkan <T>register-error-message</T> "Email already in use".</>}
+          expected={<><T>register-name-error</T>, <T>register-email-error</T> and <T>register-password-error</T> appear. An email that is already taken shows <T>register-error-message</T> "Email already in use".</>}
         />
         <Scenario
-          title="3. Cari barang"
+          title="3. Search for a product"
           steps={[
-            <>Isi <T>search-input</T> dengan "coffee", klik <T>search-btn</T>.</>,
-            <>Cari kata yang tidak ada, misalnya "zzzz".</>,
+            <>Type "coffee" into <T>search-input</T> and click <T>search-btn</T>.</>,
+            <>Search for a word that matches nothing, such as "zzzz".</>,
           ]}
-          expected={<>Muncul kartu barang (<T>product-card</T>) "Coffee Maker". Kata yang tidak ada menampilkan <T>empty-state</T> "No products found.".</>}
+          expected={<>A product card (<T>product-card</T>) "Coffee Maker" appears. A word that matches nothing shows <T>empty-state</T> "No products found.".</>}
         />
         <Scenario
-          title="4. Tambah ke keranjang"
+          title="4. Add to cart"
           steps={[
-            <>Tanpa login, buka satu barang lewat <T>product-card-link</T> lalu klik <T>add-to-cart-btn</T>.</>,
-            <>Login, buka barang yang sama, isi <T>quantity-input</T> dengan 2, klik lagi.</>,
+            <>Without logging in, open a product through <T>product-card-link</T> and click <T>add-to-cart-btn</T>.</>,
+            <>Log in, open the same product, set <T>quantity-input</T> to 2 and click again.</>,
           ]}
-          expected={<>Tanpa login diarahkan ke <R>/login</R>. Setelah login muncul <T>add-to-cart-message</T> dan <T>toast</T> "Added to cart", lalu angka di <T>navbar-cart</T> bertambah.</>}
-        />
-      </Section>
-
-      <Section id="menengah" title="Latihan menengah">
-        <Scenario
-          title="5. Kombinasi filter dan urutan"
-          steps={[
-            <>Di <R>/</R>, centang dua kategori di <T>category-filter</T> (checkbox <T>{'category-option-<id>'}</T>).</>,
-            <>Isi <T>price-min</T> 20 dan <T>price-max</T> 40, klik <T>price-apply</T>, lalu centang <T>in-stock-only</T>.</>,
-            <>Pilih "Price: Low to High" di <T>sort-select</T>.</>,
-            <>Muat ulang halaman, lalu klik <T>filters-reset</T>.</>,
-          ]}
-          expected={<>Semua harga di rentang itu dan urut naik. Filter tersimpan di alamat (URL), jadi tetap ada setelah dimuat ulang. Reset filter menghapus kategori, harga, dan stok, sedangkan kata pencarian dan urutan tetap.</>}
-        />
-        <Scenario
-          title="6. Menu kategori dan halaman"
-          steps={[
-            <>Arahkan mouse ke (atau klik) <T>category-menu-btn</T>, pilih satu kategori di <T>category-menu</T>.</>,
-            <>Kembali ke <R>/</R>, pindah halaman dengan <T>pagination-next</T>.</>,
-          ]}
-          expected={<>Menu membawa ke daftar barang kategori itu. Daftar depan menampilkan 8 barang per halaman dan <T>page-info</T> ikut berubah.</>}
-        />
-        <Scenario
-          title="7. Ubah jumlah dan hapus dari keranjang"
-          steps={[
-            <>Di <R>/cart</R>, klik <T>cart-quantity-increase</T> dan <T>cart-quantity-decrease</T>, cocokkan <T>cart-total</T>.</>,
-            <>Klik <T>cart-item-remove</T>, pilih batal dulu, lalu ulangi dan setujui.</>,
-          ]}
-          expected={<>Total ikut berubah, tombol kurang mati saat jumlah 1. Batal tidak menghapus apa pun. Setuju menghapus barang dan memunculkan toast "Removed from cart".</>}
-        />
-        <Scenario
-          title="8. Checkout sampai selesai"
-          steps={[
-            <>Di <R>/cart</R> klik <T>cart-checkout-btn</T>. Langkah 1 (<T>checkout-step-address</T>): isi <T>checkout-address-input</T>, klik <T>checkout-next-btn</T>.</>,
-            <>Langkah 2 (<T>checkout-step-shipping</T>): pilih <T>shipping-option-express</T>, isi <T>delivery-date-input</T> kalau mau.</>,
-            <>Langkah 3 (<T>checkout-step-payment</T>): pilih <T>payment-method-cod</T>.</>,
-            <>Langkah 4 (<T>checkout-step-review</T>): cek ringkasan, centang <T>terms-checkbox</T>, klik <T>checkout-submit-btn</T>.</>,
-          ]}
-          expected={<>Ongkir Regular gratis, Express $5.00, Same day $12.00, dan <T>checkout-total</T> ikut berubah. Order jadi, kamu pindah ke halaman detailnya, dan keranjang kosong.</>}
-        />
-        <Scenario
-          title="9. Validasi checkout"
-          steps={[
-            <>Isi alamat kurang dari 5 karakter.</>,
-            <>Pilih Same day lalu isi tanggal besok.</>,
-            <>Pilih Card lalu lanjut tanpa membayar.</>,
-            <>Klik Place Order tanpa mencentang syarat.</>,
-          ]}
-          expected={<>Tiap kali kamu tertahan di langkah itu dan muncul <T>checkout-address-error</T>, <T>delivery-date-error</T>, <T>payment-error</T>, <T>terms-error</T>.</>}
-        />
-        <Scenario
-          title="10. Daftar order dan invoice"
-          steps={[
-            <>Di <R>/orders</R>, coba <T>order-status-filter</T> dan <T>order-sort</T>.</>,
-            <>Buka satu order lewat <T>order-view-btn</T>, klik <T>order-invoice-btn</T>.</>,
-          ]}
-          expected={<>Tabel sesuai filter dan urutan (kalau kosong: <T>orders-empty</T>). Terunduh file PDF bernama <C>invoice-xxxxxxxx.pdf</C>; di Playwright tangkap dengan <C>page.waitForEvent('download')</C>.</>}
-        />
-        <Scenario
-          title="11. Tab baru dan unggah file"
-          steps={[
-            <>Di <R>/register</R> klik <T>terms-link</T>.</>,
-            <>Pakai akun buatanmu sendiri, di <R>/profile</R> unggah foto lewat <T>avatar-input</T>, lalu coba file teks atau gambar di atas 2 MB.</>,
-          ]}
-          expected={<>Syarat terbuka di tab baru (tangkap dengan <C>context.waitForEvent('page')</C>). JPG, PNG, atau WebP sampai 2 MB jadi foto di <T>profile-avatar</T>; selain itu muncul <T>avatar-error</T>.</>}
+          expected={<>Without a login you are sent to <R>/login</R>. After logging in, <T>add-to-cart-message</T> and the <T>toast</T> "Added to cart" appear, and the number on <T>navbar-cart</T> goes up.</>}
         />
       </Section>
 
-      <Section id="lanjutan" title="Latihan lanjutan">
+      <Section id="intermediate" title="Intermediate practice">
         <Scenario
-          title="12. Tiga kartu di dalam iframe"
+          title="5. Combining filters and sorting"
           steps={[
-            <>Isi form kartu dengan kartu ditolak, lalu kartu lambat.</>,
-            <>Jangan pakai jeda tetap. Tunggu teks di <T>pay-status</T> dengan timeout di atas 5 detik (default <C>expect</C> Playwright pas 5 detik, terlalu mepet).</>,
-            <>Setelah sukses, kembali ke langkah pengiriman dan ganti metodenya.</>,
+            <>On <R>/</R>, tick two categories in <T>category-filter</T> (checkboxes <T>{'category-option-<id>'}</T>).</>,
+            <>Set <T>price-min</T> to 20 and <T>price-max</T> to 40, click <T>price-apply</T>, then tick <T>in-stock-only</T>.</>,
+            <>Choose "Price: Low to High" in <T>sort-select</T>.</>,
+            <>Reload the page, then click <T>filters-reset</T>.</>,
           ]}
-          expected={<>Selama diproses <T>pay-btn</T> mati. Setelah total berubah muncul <T>payment-notice</T> dan kamu harus bayar lagi.</>}
+          expected={<>All prices are within the range and ascending. The filters are kept in the address (URL), so they survive a reload. Resetting the filters clears categories, price and stock, while the search term and the sort order stay.</>}
         />
         <Scenario
-          title="13. Tanggal kirim dan zona waktu"
+          title="6. Category menu and pages"
           steps={[
-            <>Jalankan browser dengan zona waktu lain, misalnya <C>timezoneId: 'America/New_York'</C>.</>,
-            <>Hitung "hari ini" menurut <C>Asia/Jakarta</C>, lalu uji kemarin, hari ini, 30 hari lagi, dan 31 hari lagi.</>,
+            <>Hover over (or click) <T>category-menu-btn</T> and pick a category in <T>category-menu</T>.</>,
+            <>Go back to <R>/</R> and change page with <T>pagination-next</T>.</>,
           ]}
-          expected={<>Tanggal yang diterima: hari ini sampai 30 hari ke depan <strong>menurut waktu Jakarta</strong>. Same day hanya menerima hari ini atau dikosongkan.</>}
+          expected={<>The menu leads to the products of that category. The front list shows 8 products per page and <T>page-info</T> changes with it.</>}
         />
         <Scenario
-          title="14. Klik dobel dan dua tab"
+          title="7. Change quantities and remove from the cart"
           steps={[
-            <>Di langkah terakhir, <C>dblclick()</C> pada <T>checkout-submit-btn</T>, lalu cek <R>/orders</R>.</>,
-            <>Buat checkout baru sampai langkah terakhir, ubah jumlah di keranjang lewat tab lain, lalu klik Place Order.</>,
+            <>On <R>/cart</R>, click <T>cart-quantity-increase</T> and <T>cart-quantity-decrease</T> and check <T>cart-total</T>.</>,
+            <>Click <T>cart-item-remove</T>, cancel first, then do it again and confirm.</>,
           ]}
-          expected={<>Klik dobel hanya membuat satu order. Keranjang yang berubah menampilkan <T>checkout-error</T> "Your cart changed..." dan order tidak dibuat.</>}
+          expected={<>The total follows, and the decrease button is disabled at quantity 1. Cancelling removes nothing. Confirming removes the item and shows the toast "Removed from cart".</>}
         />
         <Scenario
-          title="15. Data lewat API, cek lewat UI"
+          title="8. Checkout from start to end"
           steps={[
-            <>Daftar dan login lewat API, isi keranjang dengan <C>POST /api/cart</C>, buat order dengan <C>POST /api/orders</C>.</>,
-            <>Simpan token di <C>localStorage</C> (atau pakai <C>storageState</C> Playwright) supaya tidak perlu login lewat form di tiap tes.</>,
-            <>Buka <R>/orders</R>.</>,
+            <>On <R>/cart</R> click <T>cart-checkout-btn</T>. Step 1 (<T>checkout-step-address</T>): fill <T>checkout-address-input</T> and click <T>checkout-next-btn</T>.</>,
+            <>Step 2 (<T>checkout-step-shipping</T>): choose <T>shipping-option-express</T> and fill <T>delivery-date-input</T> if you like.</>,
+            <>Step 3 (<T>checkout-step-payment</T>): choose <T>payment-method-cod</T>.</>,
+            <>Step 4 (<T>checkout-step-review</T>): check the summary, tick <T>terms-checkbox</T>, click <T>checkout-submit-btn</T>.</>,
           ]}
-          expected={<>Order yang dibuat lewat API muncul di tabel (<T>order-row</T>).</>}
+          expected={<>Regular shipping is free, Express $5.00, Same day $12.00, and <T>checkout-total</T> follows. The order is created, you land on its detail page and the cart is empty.</>}
         />
         <Scenario
-          title="16. Admin demo: barang milik sendiri"
+          title="9. Checkout validation"
           steps={[
-            <>Login sebagai admin demo, buka <R>/admin/products</R>, klik <T>admin-products-add-btn</T> dan buat barang baru dengan nama unik (<T>product-modal-name</T> dan kawan-kawan, simpan dengan <T>product-modal-submit</T>).</>,
-            <>Cari barang itu lewat <T>admin-products-search</T>, ubah dengan <T>admin-product-edit-btn</T>.</>,
-            <>Hapus <strong>hanya barang yang tadi kamu buat</strong> dengan <T>admin-product-delete-btn</T>, lalu setujui dialognya.</>,
+            <>Enter an address shorter than 5 characters.</>,
+            <>Choose Same day and enter tomorrow's date.</>,
+            <>Choose Card and continue without paying.</>,
+            <>Click Place Order without accepting the terms.</>,
           ]}
-          expected={<>Barang baru tampil di toko; setelah dihapus hilang dari toko, sementara di tabel admin statusnya "Deleted". Tombol ubah dan hapus pada barang bawaan tidak bisa diklik.</>}
+          expected={<>Each time you stay on that step and see <T>checkout-address-error</T>, <T>delivery-date-error</T>, <T>payment-error</T>, <T>terms-error</T>.</>}
         />
         <Scenario
-          title="17. Admin demo: status order"
+          title="10. Order list and invoice"
           steps={[
-            <>Buat order dengan akunmu sendiri, catat stok barangnya.</>,
-            <>Login sebagai admin demo, di <R>/admin/orders</R> ubah status order itu lewat <T>{'admin-order-status-select-<id>'}</T> jadi "shipped", lalu "cancelled".</>,
-            <>Login lagi sebagai pembeli dan cek <R>/orders</R>.</>,
+            <>On <R>/orders</R>, try <T>order-status-filter</T> and <T>order-sort</T>.</>,
+            <>Open an order with <T>order-view-btn</T> and click <T>order-invoice-btn</T>.</>,
           ]}
-          expected={<>Status di sisi pembeli ikut berubah. Order yang dibatalkan mengembalikan stok barang.</>}
+          expected={<>The table follows the filter and the sort order (when empty: <T>orders-empty</T>). A PDF named <C>invoice-xxxxxxxx.pdf</C> is downloaded; in Playwright catch it with <C>page.waitForEvent('download')</C>.</>}
+        />
+        <Scenario
+          title="11. New tab and file upload"
+          steps={[
+            <>On <R>/register</R> click <T>terms-link</T>.</>,
+            <>With your own account, upload a photo on <R>/profile</R> through <T>avatar-input</T>, then try a text file or an image over 2 MB.</>,
+          ]}
+          expected={<>The terms open in a new tab (catch it with <C>context.waitForEvent('page')</C>). A JPG, PNG or WebP up to 2 MB becomes the photo in <T>profile-avatar</T>; anything else shows <T>avatar-error</T>.</>}
         />
       </Section>
 
-      <Section id="api" title="Latihan API">
+      <Section id="advanced" title="Advanced practice">
+        <Scenario
+          title="12. Three cards inside an iframe"
+          steps={[
+            <>Fill the card form with the declined card, then with the slow card.</>,
+            <>Do not use a fixed wait. Wait for the text in <T>pay-status</T> with a timeout above 5 seconds (Playwright's default <C>expect</C> timeout is exactly 5 seconds, which is too tight).</>,
+            <>After success, go back to the shipping step and change the method.</>,
+          ]}
+          expected={<>While processing, <T>pay-btn</T> is disabled. After the total changes, <T>payment-notice</T> appears and you have to pay again.</>}
+        />
+        <Scenario
+          title="13. Delivery date and time zones"
+          steps={[
+            <>Run the browser in another time zone, for example <C>timezoneId: 'America/New_York'</C>.</>,
+            <>Work out "today" in <C>Asia/Jakarta</C>, then test yesterday, today, 30 days ahead and 31 days ahead.</>,
+          ]}
+          expected={<>Accepted dates are today up to 30 days ahead, <strong>in Jakarta time</strong>. Same day accepts only today or an empty date.</>}
+        />
+        <Scenario
+          title="14. Double click and two tabs"
+          steps={[
+            <>On the last step, <C>dblclick()</C> <T>checkout-submit-btn</T>, then check <R>/orders</R>.</>,
+            <>Take a new checkout to the last step, change a quantity in the cart from another tab, then click Place Order.</>,
+          ]}
+          expected={<>A double click creates only one order. A changed cart shows <T>checkout-error</T> "Your cart changed..." and no order is created.</>}
+        />
+        <Scenario
+          title="15. Data through the API, check through the UI"
+          steps={[
+            <>Register and log in through the API, fill the cart with <C>POST /api/cart</C>, create an order with <C>POST /api/orders</C>.</>,
+            <>Put the token into <C>localStorage</C> (or use Playwright's <C>storageState</C>) so that no test has to log in through the form.</>,
+            <>Open <R>/orders</R>.</>,
+          ]}
+          expected={<>The order created through the API shows up in the table (<T>order-row</T>).</>}
+        />
+        <Scenario
+          title="16. Demo admin: your own products"
+          steps={[
+            <>Log in as the demo admin, open <R>/admin/products</R>, click <T>admin-products-add-btn</T> and create a product with a unique name (<T>product-modal-name</T> and friends, save with <T>product-modal-submit</T>).</>,
+            <>Find it with <T>admin-products-search</T> and edit it with <T>admin-product-edit-btn</T>.</>,
+            <>Delete <strong>only the product you just created</strong> with <T>admin-product-delete-btn</T> and confirm the dialog.</>,
+          ]}
+          expected={<>The new product shows in the shop; after deleting it is gone from the shop, while the admin table marks it "Deleted". The edit and delete buttons of built-in products cannot be clicked.</>}
+        />
+        <Scenario
+          title="17. Demo admin: order status"
+          steps={[
+            <>Place an order with your own account and note the product's stock.</>,
+            <>Log in as the demo admin and, on <R>/admin/orders</R>, change that order with <T>{'admin-order-status-select-<id>'}</T> to "shipped", then "cancelled".</>,
+            <>Log in as the buyer again and check <R>/orders</R>.</>,
+          ]}
+          expected={<>The status changes on the buyer's side too. A cancelled order puts the stock back.</>}
+        />
+      </Section>
+
+      <Section id="api" title="API practice">
         <ul className={list}>
           <li>
-            Dokumentasi: <a href="/api/docs/" target="_blank" rel="noreferrer" className="font-medium text-primary underline">/api/docs/</a>. Pertama kali
-            dibuka bisa sampai 40 detik, tunggu saja.
+            Documentation: <a href="/api/docs/" target="_blank" rel="noreferrer" className="font-medium text-primary underline">/api/docs/</a>. The
+            first visit can take up to 40 seconds, just wait.
           </li>
           <li>
-            Koleksi Postman: <a href="/api/postman.json" className="font-medium text-primary underline">/api/postman.json</a>. Import ke Postman, jalankan
-            request login, token tersimpan otomatis untuk request lain.
+            Postman collection: <a href="/api/postman.json" className="font-medium text-primary underline">/api/postman.json</a>. Import it into
+            Postman and run the login request; the token is saved for the other requests.
           </li>
           <li>
-            Di luar Postman: <C>POST /api/auth/login</C>, lalu kirim header <C>Authorization: Bearer &lt;accessToken&gt;</C>. Token akses berlaku 15
-            menit, perpanjang dengan <C>POST /api/auth/refresh</C>.
+            Outside Postman: <C>POST /api/auth/login</C>, then send the header <C>Authorization: Bearer &lt;accessToken&gt;</C>. An access token
+            lasts 15 minutes; renew it with <C>POST /api/auth/refresh</C>.
           </li>
-          <li>Jawaban sukses berbentuk <C>{'{ "data": ... }'}</C>, gagal berbentuk <C>{'{ "error": "..." }'}</C>.</li>
+          <li>A successful answer looks like <C>{'{ "data": ... }'}</C>, a failed one like <C>{'{ "error": "..." }'}</C>.</li>
         </ul>
         <Table
-          head={['Coba ini', 'Harusnya']}
+          head={['Try this', 'Expected']}
           rows={[
-            [<><C>GET /api/products?search=coffee&amp;sort=price_asc</C> tanpa token</>, '200, ada data dan meta (halaman, total)'],
-            [<><C>GET /api/orders</C> tanpa token</>, '401'],
-            [<><C>GET /api/admin/stats</C> dengan token user biasa</>, '403'],
-            [<><C>POST /api/cart</C> dengan jumlah melebihi stok</>, '400 "Insufficient stock"'],
-            [<><C>POST /api/orders</C> saat keranjang kosong</>, '400 "Cart is empty"'],
-            [<><C>GET /api/orders/{'{id}'}</C> milik user lain</>, '404'],
-            [<><C>POST /api/auth/register</C> dengan email yang sudah ada</>, '409'],
-            [<><C>POST /api/orders</C> dengan <C>same_day</C> dan tanggal besok</>, '400'],
-            [<><C>PUT /api/profile/password</C> pakai akun demo</>, '403'],
-            ['Body request yang rusak atau tidak sesuai', '400, bukan 500'],
+            [<><C>GET /api/products?search=coffee&amp;sort=price_asc</C> without a token</>, '200, with data and meta (page, total)'],
+            [<><C>GET /api/orders</C> without a token</>, '401'],
+            [<><C>GET /api/admin/stats</C> with a shopper's token</>, '403'],
+            [<><C>POST /api/cart</C> with more than the stock</>, '400 "Insufficient stock"'],
+            [<><C>POST /api/orders</C> with an empty cart</>, '400 "Cart is empty"'],
+            [<><C>GET /api/orders/{'{id}'}</C> of another user</>, '404'],
+            [<><C>POST /api/auth/register</C> with an email that exists</>, '409'],
+            [<><C>POST /api/orders</C> with <C>same_day</C> and tomorrow's date</>, '400'],
+            [<><C>PUT /api/profile/password</C> with a demo account</>, '403'],
+            ['A broken or unexpected request body', '400, not 500'],
           ]}
         />
       </Section>
 
-      <Section id="admin-demo" title="Batasan admin demo">
+      <Section id="demo-admin" title="What the demo admin may do">
         <p>
-          Setelah login, admin demo langsung masuk ke <R>/admin</R> dan melihat penanda <T>demo-admin-banner</T>. Tombol aksi yang dilarang tetap ada
-          tapi tidak bisa diklik (kecuali tombol reset, yang tidak ditampilkan sama sekali); lewat API dijawab 403 <C>Read-only for the demo admin</C>.
+          After logging in, the demo admin lands on <R>/admin</R> and sees the <T>demo-admin-banner</T>. Buttons for forbidden actions are there
+          but cannot be clicked (except the reset button, which is not shown at all); through the API the answer is 403{' '}
+          <C>Read-only for the demo admin</C>.
         </p>
         <Table
-          head={['Boleh', 'Tidak boleh']}
+          head={['Allowed', 'Not allowed']}
           rows={[
-            ['Melihat dashboard, barang, user, order', 'Mengubah atau menghapus barang bawaan'],
-            ['Menambah barang', 'Mengubah, menonaktifkan, atau menghapus user'],
-            ['Mengubah dan menghapus barang tambahan', 'Mengunggah gambar'],
-            ['Mengubah status order', 'Mereset data'],
-          ]}
-        />
-        <ul className={list}>
-          <li>Email user tampil tersamar (misalnya <C>r***@example.com</C>), dan pencarian user hanya mencocokkan nama.</li>
-          <li>
-            Karena tidak bisa unggah, gambar barang baru boleh dikosongkan atau diisi alamat di <T>product-modal-image</T>, misalnya{' '}
-            <C>/products/football.jpg</C>. Gambar dari website lain ditolak (403).
-          </li>
-        </ul>
-      </Section>
-
-      <Section id="batasan" title="Reset malam dan batas request">
-        <p>Tiap malam <strong>pukul 03.00 WIB</strong> data dikembalikan ke awal.</p>
-        <Table
-          head={['Dihapus', 'Dikembalikan ke awal']}
-          rows={[
-            ['Order dan keranjang', 'Barang bawaan, stok, dan harganya'],
-            ['Akun yang didaftarkan orang', 'Kategori'],
-            ['Barang tambahan', 'Dua akun demo'],
-            ['Semua file unggahan', ''],
+            ['View the dashboard, products, users, orders', 'Edit or delete built-in products'],
+            ['Add products', 'Edit, deactivate or delete users'],
+            ['Edit and delete added products', 'Upload images'],
+            ['Change order status', 'Reset the data'],
           ]}
         />
         <ul className={list}>
-          <li>Setelah reset kamu harus login lagi, dan akun buatanmu harus didaftarkan ulang.</li>
-          <li>Jangan menulis id order atau id barang tambahan di skrip. Buat datanya di dalam tes itu sendiri.</li>
-          <li>Stok bisa habis atau barang bisa bertambah karena orang lain, jadi jangan mengandalkan angka yang persis.</li>
+          <li>User emails are masked (for example <C>r***@example.com</C>), and the user search matches names only.</li>
+          <li>
+            Since uploading is not possible, the image of a new product may be left empty or filled with an address in{' '}
+            <T>product-modal-image</T>, such as <C>/products/football.jpg</C>. Images from other websites are refused (403).
+          </li>
         </ul>
-        <p>Batas request dihitung per alamat IP, per menit. Kalau kelewat, jawabannya 429.</p>
+      </Section>
+
+      <Section id="limits" title="Nightly reset and request limits">
+        <p>Every night at <strong>03:00 WIB</strong> (Jakarta time, UTC+7) the data goes back to its starting state.</p>
         <Table
-          head={['Yang dibatasi', 'Batas per menit']}
+          head={['Deleted', 'Restored']}
           rows={[
-            [<>Semua <C>/api</C></>, '600'],
+            ['Orders and carts', 'Built-in products, their stock and prices'],
+            ['Accounts people registered', 'Categories'],
+            ['Added products', 'The two demo accounts'],
+            ['All uploaded files', ''],
+          ]}
+        />
+        <ul className={list}>
+          <li>After a reset you have to log in again, and register your own account again.</li>
+          <li>Do not hard-code order ids or ids of added products in scripts. Create that data inside the test.</li>
+          <li>Stock can run out and products can appear because of other people, so do not rely on exact numbers.</li>
+        </ul>
+        <p>Request limits are counted per IP address, per minute. Over the limit the answer is 429.</p>
+        <Table
+          head={['What is limited', 'Per minute']}
+          rows={[
+            [<>Everything under <C>/api</C></>, '600'],
             [<><C>POST /api/auth/login</C></>, '60'],
             [<><C>POST /api/auth/register</C></>, '20'],
-            ['Unggah file', '20'],
+            ['File uploads', '20'],
           ]}
         />
-        <p>Kalau tes jalan paralel, login sekali lalu pakai ulang sesinya, jangan login di setiap tes.</p>
+        <p>When tests run in parallel, log in once and reuse the session instead of logging in in every test.</p>
       </Section>
 
-      <Section id="skrip" title="Kalau skrip lama gagal">
-        <p>Nama <C>data-testid</C> yang sudah ada tidak diganti, tapi beberapa alur berubah:</p>
+      <Section id="old-scripts" title="If old scripts fail">
+        <p>Existing <C>data-testid</C> names have not been renamed, but some flows changed:</p>
         <ul className={list}>
           <li>
-            Kolom cari (<T>search-form</T>, <T>search-input</T>, <T>search-btn</T>) pindah ke header dan ada di semua halaman toko. Jangan mencarinya di
-            dalam <T>home-page</T>, dan jangan jadikan penanda halaman depan sudah terbuka.
+            The search box (<T>search-form</T>, <T>search-input</T>, <T>search-btn</T>) moved to the header and is on every shop page. Do not look
+            for it inside <T>home-page</T>, and do not use it to tell that the home page is open.
           </li>
           <li>
-            <T>category-filter</T> sekarang grup checkbox dan <T>{'category-option-<id>'}</T> adalah checkbox. <C>selectOption</C> diganti{' '}
-            <C>check()</C>.
+            <T>category-filter</T> is now a group of checkboxes and <T>{'category-option-<id>'}</T> is a checkbox. Replace <C>selectOption</C>{' '}
+            with <C>check()</C>.
           </li>
-          <li>Checkout jadi bertahap, <T>checkout-submit-btn</T> baru muncul di langkah terakhir.</li>
-          <li>Tanggal kirim dihitung menurut waktu Jakarta, dan Same day hanya menerima hari ini atau dikosongkan.</li>
-          <li>Menghapus sekarang lewat dialog konfirmasi: klik <T>confirm-ok-btn</T> setelah tombol hapus.</li>
+          <li>Checkout has steps now; <T>checkout-submit-btn</T> only appears on the last one.</li>
+          <li>The delivery date follows Jakarta time, and Same day accepts only today or an empty date.</li>
+          <li>Deleting goes through a confirm dialog: click <T>confirm-ok-btn</T> after the delete button.</li>
         </ul>
       </Section>
     </div>

@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './lib/queryClient';
 import { Layout } from './components/Layout';
@@ -23,6 +23,12 @@ import { AdminProducts } from './pages/admin/Products';
 import { AdminUsers } from './pages/admin/AdminUsersPage';
 import { AdminOrders } from './pages/admin/AdminOrdersPage';
 
+// The guide was first published under its Indonesian name; keep that address working
+function OldGuideAddress() {
+  const { hash } = useLocation();
+  return <Navigate to={{ pathname: '/guide', hash }} replace />;
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -37,7 +43,8 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/terms" element={<Terms />} />
-            <Route path="/panduan" element={<Guide />} />
+            <Route path="/guide" element={<Guide />} />
+            <Route path="/panduan" element={<OldGuideAddress />} />
 
             <Route element={<PrivateRoute />}>
               <Route path="/cart" element={<Cart />} />
