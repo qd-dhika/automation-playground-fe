@@ -6,7 +6,7 @@ import { useToast } from '../store/toast';
 import { Spinner } from '../components/Spinner';
 import { ProductImage } from '../components/ProductImage';
 import { EmptyState } from '../components/EmptyState';
-import { date, money, STATUS_COLOR } from '../lib/format';
+import { calendarDate, date, money, STATUS_COLOR } from '../lib/format';
 
 export function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -45,7 +45,7 @@ export function OrderDetailPage() {
   const fee = Number(order.shippingFee);
   // A plain calendar day: formatted in UTC so no time zone moves it to the day before
   const deliveryDate = order.deliveryDate
-    ? new Date(order.deliveryDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+    ? calendarDate(order.deliveryDate)
     : 'Not chosen';
 
   return (

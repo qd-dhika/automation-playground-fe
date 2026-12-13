@@ -328,3 +328,19 @@ test('a refused order shows the reason and can be retried', async ({ page }) => 
   await expect(page.getByTestId('checkout-error')).toHaveText('Insufficient stock');
   await expect(page.getByTestId('checkout-submit-btn')).toBeEnabled();
 });
+
+test.describe('for a tester west of UTC', () => {
+  test.use({ timezoneId: 'America/New_York' });
+
+  test('the review step shows the chosen delivery day, not the day before', async ({ page }) => {
+    await setup(page);
+    await toShipping(page);
+    const chosen = jakartaDay(5);
+    await page.getByTestId('delivery-date-input').fill(chosen);
+    await next(page);
+    await step(page, 'payment');
+    await next(page);
+    await step(page, 'review');
+    await expect(page.getByTestId('review-date')).toHaveText(new RegExp(`^${Number(chosen.slice(8))} `));
+  });
+});

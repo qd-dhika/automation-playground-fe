@@ -8,7 +8,7 @@ import { deliveryWindow } from '../components/checkout/dates';
 import { OptionRow } from '../components/checkout/OptionRow';
 import { OrderSummary } from '../components/checkout/OrderSummary';
 import { Spinner } from '../components/Spinner';
-import { apiError, date, money } from '../lib/format';
+import { apiError, calendarDate, money } from '../lib/format';
 import { useToast } from '../store/toast';
 
 const STEPS = ['address', 'shipping', 'payment', 'review'] as const;
@@ -215,7 +215,7 @@ export function CheckoutPage() {
                   </div>
                   <div>
                     <dt className="text-muted">Delivery date</dt>
-                    <dd data-testid="review-date">{deliveryDate ? date(deliveryDate) : 'No preference'}</dd>
+                    <dd data-testid="review-date">{deliveryDate ? calendarDate(deliveryDate) : 'No preference'}</dd>
                   </div>
                   <div>
                     <dt className="text-muted">Payment</dt>

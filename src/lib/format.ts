@@ -4,6 +4,10 @@ export const money = (value: string | number) =>
 export const date = (value: string) =>
   new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
+/** For a calendar day such as a delivery date: it must read the same in every time zone. */
+export const calendarDate = (value: string) =>
+  new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
 export const ORDER_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
 
 export const STATUS_COLOR: Record<string, string> = {
