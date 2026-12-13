@@ -25,3 +25,8 @@ dist-ssr
 .env
 
 .netlify
+
+# e2e
+dist-e2e-*/
+test-results/
+playwright-report/
