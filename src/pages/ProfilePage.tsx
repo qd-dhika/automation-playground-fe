@@ -1,12 +1,19 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getProfile, updateProfile, changePassword } from '../api/profile';
+import { getProfile, updateProfile, changePassword, uploadAvatar } from '../api/profile';
 import { useAuthStore } from '../store/auth';
 import { Spinner } from '../components/Spinner';
+import { useToast } from '../store/toast';
+import { apiError } from '../lib/format';
+
+const AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 
 export function ProfilePage() {
   const queryClient = useQueryClient();
   const { setAuth, accessToken, refreshToken } = useAuthStore();
+  const toast = useToast((s) => s.show);
+  const [avatarError, setAvatarError] = useState('');
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ['profile'],
@@ -23,13 +30,14 @@ export function ProfilePage() {
   const [passwordSuccess, setPasswordSuccess] = useState('');
   const [passwordError, setPasswordError] = useState('');
 
-  // Pre-fill form with current profile values when loaded
+  // Pre-fill form with current profile values when loaded.
+  // Keyed on these two fields only: a new avatar must not overwrite unsaved edits.
+  const savedName = profile?.name;
+  const savedEmail = profile?.email;
   useEffect(() => {
-    if (profile) {
-      setName(profile.name);
-      setEmail(profile.email);
-    }
-  }, [profile]);
+    if (savedName !== undefined) setName(savedName);
+    if (savedEmail !== undefined) setEmail(savedEmail);
+  }, [savedName, savedEmail]);
 
   const updateMutation = useMutation({
     mutationFn: () => updateProfile({ name: name || undefined, email: email || undefined }),
@@ -44,6 +52,7 @@ export function ProfilePage() {
         );
       }
       setEditSuccess('Profile updated successfully!');
+      toast('Profile saved');
       setEditError('');
       setTimeout(() => setEditSuccess(''), 3000);
     },
@@ -68,6 +77,25 @@ export function ProfilePage() {
     },
   });
 
+  const avatarMutation = useMutation({
+    mutationFn: uploadAvatar,
+    onSuccess: (data) => {
+      queryClient.setQueryData(['profile'], data);
+      toast('Avatar updated');
+    },
+    onError: (err) => setAvatarError(apiError(err, 'Failed to upload avatar')),
+  });
+
+  function handleAvatar(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!AVATAR_TYPES.includes(file.type)) return setAvatarError('Only JPG, PNG or WebP images are allowed');
+    if (file.size > MAX_AVATAR_BYTES) return setAvatarError('Image must be 2 MB or smaller');
+    setAvatarError('');
+    avatarMutation.mutate(file);
+  }
+
   if (isLoading) return <Spinner />;
   if (!profile) return <p data-testid="error-message" className="alert-error">Failed to load profile.</p>;
 
@@ -78,6 +106,26 @@ export function ProfilePage() {
       {/* Current Profile Info */}
       <div className="card p-5 md:p-6">
         <h2 className="font-semibold mb-4">Personal Information</h2>
+        <div className="mb-4 flex flex-wrap items-center gap-4">
+          <div data-testid="profile-avatar" className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-slate-100 text-2xl font-bold text-slate-600">
+            {profile.avatarUrl
+              ? <img src={profile.avatarUrl} alt="Your avatar" className="h-full w-full object-cover" />
+              : profile.name.charAt(0).toUpperCase()}
+          </div>
+          <label className="btn-soft cursor-pointer">
+            {avatarMutation.isPending ? 'Uploading...' : 'Change photo'}
+            <input
+              type="file"
+              accept={AVATAR_TYPES.join(',')}
+              data-testid="avatar-input"
+              onChange={handleAvatar}
+              disabled={avatarMutation.isPending}
+              className="sr-only"
+            />
+          </label>
+          <span className="text-xs text-slate-500">JPG, PNG or WebP, max 2 MB</span>
+        </div>
+        {avatarError && <p data-testid="avatar-error" className="alert-error mb-3">{avatarError}</p>}
         <div className="space-y-2 mb-6">
           <p className="text-sm wrap-anywhere">
             <span className="font-medium text-muted">Name: </span>

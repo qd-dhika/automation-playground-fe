@@ -18,17 +18,17 @@ test('category menu filters home', async ({ page }) => {
   await page.getByTestId('category-menu-btn').click();
   await page.getByTestId('nav-category-cat-books').click();
   await expect(page).toHaveURL(/category=cat-books/);
-  await expect(page.getByTestId('category-filter')).toHaveValue('cat-books');
+  await expect(page.getByTestId('category-option-cat-books')).toBeChecked();
 });
 
 test('back restores the previous filters', async ({ page }) => {
   await mockApi(page);
   await page.goto('/');
-  await page.getByTestId('category-filter').selectOption('cat-books');
+  await page.getByTestId('category-option-cat-books').check();
   await page.getByTestId('sort-select').selectOption('price_asc');
   await page.goBack();
   await expect(page.getByTestId('sort-select')).toHaveValue('newest');
-  await expect(page.getByTestId('category-filter')).toHaveValue('cat-books');
+  await expect(page.getByTestId('category-option-cat-books')).toBeChecked();
 });
 
 test('the search box follows the address bar', async ({ page }) => {

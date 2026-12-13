@@ -1,25 +1,66 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { getOrders } from '../api/orders';
+import { getOrders, type OrderSort } from '../api/orders';
 import { Pagination } from '../components/Pagination';
 import { Spinner } from '../components/Spinner';
 import { EmptyState } from '../components/EmptyState';
-import { date, money, STATUS_COLOR } from '../lib/format';
+import { date, money, ORDER_STATUSES, STATUS_COLOR } from '../lib/format';
+
+const SORTS: { id: OrderSort; label: string }[] = [
+  { id: 'date_desc', label: 'Newest first' },
+  { id: 'date_asc', label: 'Oldest first' },
+  { id: 'total_desc', label: 'Total: High to Low' },
+  { id: 'total_asc', label: 'Total: Low to High' },
+];
 
 export function OrdersPage() {
-  const [page, setPage] = useState(1);
-  const { data, isLoading } = useQuery({ queryKey: ['orders', page], queryFn: () => getOrders(page) });
+  // Status, sort and page live in the address bar, so Back from an order returns to the same list
+  const [params, setParams] = useSearchParams();
+  const status = ORDER_STATUSES.find((s) => s === params.get('status')) ?? '';
+  const sort = SORTS.find((s) => s.id === params.get('sort'))?.id ?? 'date_desc';
+  const requested = Number(params.get('page'));
+  const page = Number.isInteger(requested) && requested > 0 ? requested : 1;
 
-  if (isLoading) return <Spinner />;
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['orders', page, status, sort],
+    queryFn: () => getOrders(page, { status: status || undefined, sort }),
+  });
+
+  function show(next: { status?: string; sort?: string; page?: number }) {
+    const view = { status, sort, page: 1, ...next };
+    const query = new URLSearchParams();
+    if (view.status) query.set('status', view.status);
+    if (view.sort !== 'date_desc') query.set('sort', view.sort);
+    if (view.page > 1) query.set('page', String(view.page));
+    setParams(query);
+  }
 
   return (
     <div data-testid="orders-page" className="mx-auto max-w-4xl">
-      <h1 className="page-title mb-6">My Orders</h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="page-title">My Orders</h1>
+        <div className="flex flex-wrap gap-2">
+          <select data-testid="order-status-filter" aria-label="Status" value={status} onChange={(e) => show({ status: e.target.value })} className="input w-auto! py-2!">
+            <option value="">All statuses</option>
+            {ORDER_STATUSES.map((s) => <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>)}
+          </select>
+          <select data-testid="order-sort" aria-label="Sort by" value={sort} onChange={(e) => show({ sort: e.target.value })} className="input w-auto! py-2!">
+            {SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+          </select>
+        </div>
+      </div>
 
-      {!data?.data || data.data.length === 0 ? (
-        <EmptyState testId="orders-empty" title="No orders yet.">
-          <Link to="/" className="btn-primary">Start Shopping</Link>
+      {isLoading ? (
+        <Spinner />
+      ) : isError ? (
+        <p data-testid="error-message" className="alert-error text-center">Failed to load orders.</p>
+      ) : !data?.data.length ? (
+        <EmptyState testId="orders-empty" title={status ? `No ${status} orders.` : page > 1 ? 'No orders on this page.' : 'No orders yet.'}>
+          {status || page > 1 ? (
+            <button type="button" onClick={() => show({ status: '' })} className="btn-soft" data-testid="orders-show-all-btn">Show all orders</button>
+          ) : (
+            <Link to="/" className="btn-primary">Start Shopping</Link>
+          )}
         </EmptyState>
       ) : (
         <div className="card overflow-x-auto">
@@ -48,7 +89,7 @@ export function OrdersPage() {
         </div>
       )}
 
-      {data && <Pagination currentPage={page} totalPages={data.meta.totalPages} onPageChange={setPage} />}
+      {data && <Pagination currentPage={page} totalPages={data.meta.totalPages} onPageChange={(next) => show({ page: next })} />}
     </div>
   );
 }

@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { fetchCart, updateCartItem, removeCartItem } from '../api/cart';
 import { Spinner } from '../components/Spinner';
 import { ProductImage } from '../components/ProductImage';
 import { EmptyState } from '../components/EmptyState';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { useToast } from '../store/toast';
 import { apiError, money } from '../lib/format';
 
 const qtyButton = 'flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-surface text-lg hover:bg-slate-100 disabled:opacity-40';
@@ -18,7 +21,14 @@ export function Cart() {
     mutationFn: ({ id, quantity }: { id: string; quantity: number }) => updateCartItem(id, quantity),
     onSettled: refresh,
   });
-  const removeMutation = useMutation({ mutationFn: (id: string) => removeCartItem(id), onSettled: refresh });
+  const toast = useToast((s) => s.show);
+  const [removingId, setRemovingId] = useState<string | null>(null);
+  const removeMutation = useMutation({
+    mutationFn: (id: string) => removeCartItem(id),
+    onSuccess: () => toast('Removed from cart'),
+    onError: (err) => toast(apiError(err, 'Failed to remove item'), 'error'),
+    onSettled: refresh,
+  });
 
   if (isLoading) return <Spinner />;
 
@@ -67,7 +77,7 @@ export function Cart() {
                 <p className="ml-auto min-w-20 text-right font-bold">{money(parseFloat(item.product.price) * item.quantity)}</p>
                 <button
                   data-testid="cart-item-remove"
-                  onClick={() => removeMutation.mutate(item.id)}
+                  onClick={() => setRemovingId(item.id)}
                   disabled={removeMutation.isPending}
                   className="rounded-lg px-2 py-1 text-slate-500 hover:bg-[#f9e2e2] hover:text-[#8f2f2f] disabled:opacity-40"
                   aria-label="Remove item"
@@ -86,6 +96,15 @@ export function Cart() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={removingId !== null}
+        title="Remove item"
+        message="Remove this item from your cart?"
+        confirmLabel="Remove"
+        onConfirm={() => { removeMutation.mutate(removingId!); setRemovingId(null); }}
+        onCancel={() => setRemovingId(null)}
+      />
     </div>
   );
 }

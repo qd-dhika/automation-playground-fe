@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchProduct } from '../api/products';
 import { addToCart } from '../api/cart';
 import { useAuthStore } from '../store/auth';
+import { useToast } from '../store/toast';
 import { Spinner } from '../components/Spinner';
 import { ProductImage } from '../components/ProductImage';
 import { apiError, money } from '../lib/format';
@@ -14,6 +15,7 @@ export function ProductDetail() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const toast = useToast((s) => s.show);
   const [quantity, setQuantity] = useState(1);
   const [adding, setAdding] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -31,6 +33,7 @@ export function ProductDetail() {
       await addToCart(id!, quantity);
       queryClient.invalidateQueries({ queryKey: ['cart'] });
       setMessage({ ok: true, text: 'Added to cart!' });
+      toast('Added to cart');
       setTimeout(() => setMessage(null), 3000);
     } catch (err) {
       setMessage({ ok: false, text: `Failed to add to cart: ${apiError(err, 'please try again')}` });

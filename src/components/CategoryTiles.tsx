@@ -13,23 +13,23 @@ const PHOTO: Record<string, string> = {
 
 interface Props {
   categories: Category[];
-  selected: string;
-  onSelect: (categoryId: string) => void;
+  selected: string[];
+  onToggle: (categoryId: string) => void;
 }
 
-export function CategoryTiles({ categories, selected, onSelect }: Props) {
+export function CategoryTiles({ categories, selected, onToggle }: Props) {
   return (
     <div data-testid="category-tiles" className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
       {categories.map((cat) => {
         const style = categoryStyle(cat.name);
-        const active = cat.id === selected;
+        const active = selected.includes(cat.id);
         return (
           <button
             key={cat.id}
             type="button"
             data-testid={`category-tile-${cat.id}`}
             aria-pressed={active}
-            onClick={() => onSelect(active ? '' : cat.id)}
+            onClick={() => onToggle(cat.id)}
             className="flex min-w-0 items-center gap-2.5 rounded-2xl border p-2 text-left text-sm font-semibold"
             style={{ ...style, borderColor: active ? style.color : 'transparent' }}
           >

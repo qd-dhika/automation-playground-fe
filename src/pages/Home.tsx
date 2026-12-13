@@ -5,48 +5,49 @@ import { Pagination } from '../components/Pagination';
 import { Spinner } from '../components/Spinner';
 import { EmptyState } from '../components/EmptyState';
 import { CategoryTiles } from '../components/CategoryTiles';
+import { FilterPanel } from '../components/FilterPanel';
 import { PromoStrip } from '../components/PromoStrip';
 import { categoryStyle } from '../lib/categoryStyle';
 import { useProductFilters, type Sort } from '../lib/useProductFilters';
 
 export function Home() {
-  const { search, categoryId: requested, sort, page, setFilters } = useProductFilters();
+  const { setFilters, ...filters } = useProductFilters();
+  const { search, min, max, inStock, sort, page } = filters;
 
   const { data: categories } = useQuery({ queryKey: ['categories'], queryFn: fetchCategories });
   // An old or hand-typed category id would list nothing, so it is ignored
-  const categoryId = categories && !categories.some((cat) => cat.id === requested) ? '' : requested;
+  const categoryIds = categories ? filters.categoryIds.filter((id) => categories.some((cat) => cat.id === id)) : filters.categoryIds;
 
+  const params = { search, categoryId: categoryIds.join(',') || undefined, minPrice: min, maxPrice: max, inStock: inStock || undefined, sort, page };
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['products', { search, categoryId, sort, page }],
-    queryFn: () => fetchProducts({ search, categoryId, sort, page, limit: 8 }),
+    queryKey: ['products', params],
+    queryFn: () => fetchProducts({ ...params, limit: 8 }),
   });
 
-  const selected = categories?.find((cat) => cat.id === categoryId);
+  const toggleCategory = (id: string) =>
+    setFilters({ categoryIds: categoryIds.includes(id) ? categoryIds.filter((other) => other !== id) : [...categoryIds, id] });
+  // The heading takes a category's name and colour only when it is the only one chosen
+  const selected = categoryIds.length === 1 ? categories?.find((cat) => cat.id === categoryIds[0]) : undefined;
 
   return (
     <div data-testid="home-page">
       <PromoStrip />
-      {categories && <CategoryTiles categories={categories} selected={categoryId} onSelect={(id) => setFilters({ categoryId: id })} />}
+      {categories && <CategoryTiles categories={categories} selected={categoryIds} onToggle={toggleCategory} />}
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className={`page-title ${selected ? 'rounded-xl px-3 py-1' : ''}`} style={selected && categoryStyle(selected.name)}>
           {selected?.name ?? 'Products'}
         </h1>
-        <div className="flex flex-wrap gap-2">
-          <select data-testid="category-filter" aria-label="Category" value={categoryId} onChange={(e) => setFilters({ categoryId: e.target.value })} className="input w-auto! py-2!">
-            <option value="">All Categories</option>
-            {categories?.map((cat) => (
-              <option key={cat.id} value={cat.id} data-testid={`category-option-${cat.id}`}>{cat.name}</option>
-            ))}
-          </select>
-
-          <select data-testid="sort-select" aria-label="Sort by" value={sort} onChange={(e) => setFilters({ sort: e.target.value as Sort })} className="input w-auto! py-2!">
-            <option value="newest">Newest</option>
-            <option value="price_asc">Price: Low to High</option>
-            <option value="price_desc">Price: High to Low</option>
-          </select>
-        </div>
+        <select data-testid="sort-select" aria-label="Sort by" value={sort} onChange={(e) => setFilters({ sort: e.target.value as Sort })} className="input w-auto! py-2!">
+          <option value="newest">Newest</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="name_asc">Name: A to Z</option>
+          <option value="name_desc">Name: Z to A</option>
+        </select>
       </div>
+
+      <FilterPanel categories={categories ?? []} filters={{ ...filters, categoryIds }} onChange={setFilters} onToggleCategory={toggleCategory} />
 
       {isLoading && <Spinner />}
       {isError && <p data-testid="error-message" className="alert-error text-center">Failed to load products.</p>}

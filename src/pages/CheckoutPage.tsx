@@ -1,87 +1,266 @@
-import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { fetchCart } from '../api/cart';
-import { createOrder } from '../api/orders';
+import { fetchCart, type CartItem } from '../api/cart';
+import { createOrder, PAYMENTS, SHIPPING, type PaymentMethod, type ShippingMethod } from '../api/orders';
+import { CardPayment } from '../components/checkout/CardPayment';
+import { deliveryWindow } from '../components/checkout/dates';
+import { OptionRow } from '../components/checkout/OptionRow';
+import { OrderSummary } from '../components/checkout/OrderSummary';
 import { Spinner } from '../components/Spinner';
-import { ProductImage } from '../components/ProductImage';
-import { apiError, money } from '../lib/format';
+import { apiError, date, money } from '../lib/format';
+import { useToast } from '../store/toast';
+
+const STEPS = ['address', 'shipping', 'payment', 'review'] as const;
+type Step = (typeof STEPS)[number];
+
+const STEP_TITLES: Record<Step, string> = { address: 'Address', shipping: 'Shipping', payment: 'Payment', review: 'Review' };
+
+// In cents, so that totals can be compared exactly
+const cartCents = (items: CartItem[]) =>
+  items.reduce((sum, item) => sum + Math.round(Number(item.product.price) * 100) * item.quantity, 0);
 
 export function CheckoutPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const showToast = useToast((s) => s.show);
+  const [step, setStep] = useState<Step>('address');
   const [address, setAddress] = useState('');
-  const [addressError, setAddressError] = useState('');
+  const [shippingMethod, setShippingMethod] = useState<ShippingMethod>('regular');
+  const [deliveryDate, setDeliveryDate] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
+  // The total the card paid for; any other total needs a new payment
+  const [paidCents, setPaidCents] = useState<number | null>(null);
+  const [accepted, setAccepted] = useState(false);
+  const [stepError, setStepError] = useState('');
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState('');
+  const busy = useRef(false);
 
   const { data: items, isLoading } = useQuery({ queryKey: ['cart'], queryFn: fetchCart });
-  const total = items?.reduce((sum, item) => sum + parseFloat(item.product.price) * item.quantity, 0) || 0;
+  const shipping = SHIPPING.find((s) => s.id === shippingMethod)!;
+  const totalCents = cartCents(items ?? []) + shipping.fee * 100;
+  const paid = paidCents === totalCents;
+  const paymentOk = paymentMethod !== 'card' || paid;
+  const window30 = deliveryWindow();
+  const index = STEPS.indexOf(step);
 
-  async function handlePlaceOrder(e: React.FormEvent) {
-    e.preventDefault();
-    if (address.trim().length < 5) {
-      setAddressError('Please enter a valid shipping address (min. 5 characters)');
-      return;
-    }
-    setAddressError('');
+  // The cart can change under the review step
+  if (step === 'review' && !paymentOk && !placing) setStep('payment');
+
+  function goTo(next: Step) {
+    setStepError('');
+    setError('');
+    setStep(next);
+  }
+
+  function invalid(): string {
+    if (step === 'address' && address.trim().length < 5) return 'Please enter a valid shipping address (min. 5 characters)';
+    if (step === 'shipping' && deliveryDate && (deliveryDate < window30.min || deliveryDate > window30.max))
+      return 'Choose a date from today up to 30 days ahead';
+    if (step === 'payment' && !paymentOk) return 'Pay with the card form before continuing';
+    if (step === 'review' && !accepted) return 'Please accept the Terms & Conditions';
+    return '';
+  }
+
+  async function placeOrder() {
+    if (busy.current) return;
+    busy.current = true;
     setPlacing(true);
     setError('');
     try {
-      const order = await createOrder({ shippingAddress: address.trim(), shippingMethod: 'regular', paymentMethod: 'cod' });
-      navigate(`/orders/${order.id}`);
+      // The cart may have changed in another tab since this total was shown
+      const fresh = await queryClient.fetchQuery({ queryKey: ['cart'], queryFn: fetchCart, staleTime: 0 });
+      if (cartCents(fresh) !== cartCents(items!)) {
+        setError('Your cart changed. Check the new total and try again.');
+        setPlacing(false);
+        return;
+      }
+      const order = await createOrder({
+        shippingAddress: address.trim(),
+        shippingMethod,
+        ...(deliveryDate && { deliveryDate }),
+        paymentMethod,
+      });
+      showToast('Order placed');
+      // Replaced, so that Back does not return to a checkout that is already done
+      navigate(`/orders/${order.id}`, { replace: true });
+      queryClient.setQueryData(['cart'], []);
       for (const key of ['cart', 'orders', 'products', 'product']) queryClient.invalidateQueries({ queryKey: [key] });
     } catch (err) {
       setError(apiError(err, 'Failed to place order'));
       setPlacing(false);
+    } finally {
+      busy.current = false;
     }
   }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const problem = invalid();
+    setStepError(problem);
+    if (problem) return;
+    if (step === 'review') placeOrder();
+    else goTo(STEPS[index + 1]);
+  }
+
+  const errorText = (testId: string) =>
+    stepError && <p data-testid={testId} role="alert" className="mt-2 text-xs text-[#8f2f2f]">{stepError}</p>;
 
   if (isLoading) return <Spinner />;
   if (!items || items.length === 0) return placing ? <Spinner /> : <Navigate to="/cart" replace />;
 
   return (
     <div data-testid="checkout-page" className="mx-auto max-w-4xl">
-      <h1 className="page-title mb-6">Checkout</h1>
-      <div className="grid items-start gap-6 md:grid-cols-2 *:min-w-0">
-        <div className="card p-5">
-          <h2 className="mb-4 font-semibold">Shipping Address</h2>
-          <form onSubmit={handlePlaceOrder} data-testid="checkout-form">
-            {error && <p data-testid="checkout-error" className="alert-error mb-3">{error}</p>}
-            <label htmlFor="address" className="label">Address</label>
-            <textarea
-              id="address"
-              data-testid="checkout-address-input"
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              rows={5}
-              placeholder="Enter your full shipping address"
-              className="input resize-none"
-            />
-            {addressError && <p data-testid="checkout-address-error" className="mt-1 text-xs text-[#8f2f2f]">{addressError}</p>}
-            <button type="submit" data-testid="checkout-submit-btn" disabled={placing} className="btn-primary mt-4 w-full py-3!">
-              {placing ? 'Placing Order...' : 'Place Order'}
-            </button>
-          </form>
-        </div>
+      <h1 className="page-title mb-4">Checkout</h1>
+      <ol className="mb-6 flex flex-wrap gap-x-3 gap-y-2 text-xs sm:gap-x-5 sm:text-sm">
+        {STEPS.map((name, i) => (
+          <li key={name} aria-current={name === step ? 'step' : undefined} className={`flex items-center gap-1.5 sm:gap-2 ${name === step ? 'font-semibold' : 'text-muted'}`}>
+            <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs ${i <= index ? 'bg-primary text-white' : 'border border-line bg-surface'}`}>{i + 1}</span>
+            {STEP_TITLES[name]}
+          </li>
+        ))}
+      </ol>
 
-        <div className="card p-5">
-          <h2 className="mb-4 font-semibold">Order Summary</h2>
-          <div data-testid="checkout-order-summary" className="space-y-4">
-            {items.map((item) => (
-              <div key={item.id} className="flex items-center gap-3 text-sm">
-                <ProductImage src={item.product.imageUrl} alt={item.product.name} className="h-14 w-14 shrink-0 rounded-lg bg-slate-100" />
-                <span className="min-w-0 flex-1 wrap-anywhere">{item.product.name} × {item.quantity}</span>
-                <span className="font-semibold">{money(parseFloat(item.product.price) * item.quantity)}</span>
-              </div>
-            ))}
-            <hr className="border-slate-200" />
-            <div className="flex justify-between text-lg font-bold">
-              <span>Total</span>
-              <span data-testid="checkout-total">{money(total)}</span>
-            </div>
+      <div className="grid items-start gap-6 md:grid-cols-2 *:min-w-0">
+        <form onSubmit={handleSubmit} noValidate data-testid="checkout-form" className="card p-5">
+          {error && <p data-testid="checkout-error" role="alert" className="alert-error mb-3">{error}</p>}
+
+          <div data-testid={`checkout-step-${step}`}>
+            {step === 'address' && (
+              <>
+                <h2 className="mb-4 font-semibold">Shipping Address</h2>
+                <label htmlFor="address" className="label">Address</label>
+                <textarea
+                  id="address"
+                  data-testid="checkout-address-input"
+                  value={address}
+                  onChange={(e) => { setAddress(e.target.value); setStepError(''); }}
+                  rows={5}
+                  placeholder="Enter your full shipping address"
+                  className="input resize-none"
+                />
+                {errorText('checkout-address-error')}
+              </>
+            )}
+
+            {step === 'shipping' && (
+              <>
+                <h2 className="mb-4 font-semibold">Shipping Method</h2>
+                <div className="space-y-2">
+                  {SHIPPING.map((option) => (
+                    <OptionRow key={option.id} name="shipping" testId={`shipping-option-${option.id}`} checked={shippingMethod === option.id} onChange={() => setShippingMethod(option.id)}>
+                      <span>{option.label}</span>
+                      <span className="font-semibold">{option.fee ? money(option.fee) : 'Free'}</span>
+                    </OptionRow>
+                  ))}
+                </div>
+                <label htmlFor="delivery-date" className="label mt-4">Delivery date (optional)</label>
+                <input
+                  id="delivery-date"
+                  type="date"
+                  data-testid="delivery-date-input"
+                  value={deliveryDate}
+                  min={window30.min}
+                  max={window30.max}
+                  onChange={(e) => { setDeliveryDate(e.target.value); setStepError(''); }}
+                  className="input"
+                />
+                {errorText('delivery-date-error')}
+              </>
+            )}
+
+            {step === 'payment' && (
+              <>
+                <h2 className="mb-4 font-semibold">Payment Method</h2>
+                <div className="space-y-2">
+                  {PAYMENTS.map((option) => (
+                    <OptionRow
+                      key={option.id}
+                      name="payment"
+                      testId={`payment-method-${option.id}`}
+                      checked={paymentMethod === option.id}
+                      onChange={() => { setPaymentMethod(option.id); setPaidCents(null); setStepError(''); }}
+                    >
+                      <span>{option.label}</span>
+                    </OptionRow>
+                  ))}
+                </div>
+                {paymentMethod === 'card' && (
+                  <div className="mt-4">
+                    {paidCents !== null && !paid && (
+                      <p data-testid="payment-notice" role="status" className="mb-3 rounded-xl bg-[#f8eecb] px-4 py-3 text-sm text-[#7a5a0a]">
+                        The total changed to {money(totalCents / 100)}. Please pay again.
+                      </p>
+                    )}
+                    {/* A new total gets a new, empty payment frame */}
+                    <CardPayment key={totalCents} paid={paid} onPaid={() => { setPaidCents(totalCents); setStepError(''); }} />
+                  </div>
+                )}
+                {errorText('payment-error')}
+              </>
+            )}
+
+            {step === 'review' && (
+              <>
+                <h2 className="mb-4 font-semibold">Review Your Order</h2>
+                <dl className="space-y-3 text-sm">
+                  <div>
+                    <dt className="text-muted">Address</dt>
+                    <dd data-testid="review-address" className="whitespace-pre-line wrap-anywhere">{address.trim()}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">Shipping</dt>
+                    <dd data-testid="review-shipping">{shipping.label}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">Delivery date</dt>
+                    <dd data-testid="review-date">{deliveryDate ? date(deliveryDate) : 'No preference'}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">Payment</dt>
+                    <dd data-testid="review-payment">{PAYMENTS.find((p) => p.id === paymentMethod)!.label}{paymentMethod === 'card' && ' (paid)'}</dd>
+                  </div>
+                </dl>
+                <div className="mt-4 flex items-start gap-2 text-sm">
+                  <input
+                    id="terms"
+                    type="checkbox"
+                    data-testid="terms-checkbox"
+                    checked={accepted}
+                    onChange={(e) => { setAccepted(e.target.checked); setStepError(''); }}
+                    className="mt-0.5 h-4 w-4 accent-primary"
+                  />
+                  <span>
+                    <label htmlFor="terms">I accept the </label>{' '}
+                    <Link to="/terms" target="_blank" rel="noopener noreferrer" data-testid="terms-link" className="text-primary underline">Terms &amp; Conditions</Link>
+                  </span>
+                </div>
+                {errorText('terms-error')}
+              </>
+            )}
           </div>
-        </div>
+
+          <div className="mt-5 flex gap-3">
+            {index > 0 && (
+              <button type="button" data-testid="checkout-back-btn" disabled={placing} onClick={() => goTo(STEPS[index - 1])} className="btn-soft py-3!">
+                Back
+              </button>
+            )}
+            {/* Separate keys: a click on Next must never turn into a click on Place Order */}
+            {step === 'review' ? (
+              <button key="place" type="submit" data-testid="checkout-submit-btn" disabled={placing} className="btn-primary flex-1 py-3!">
+                {placing ? 'Placing Order...' : 'Place Order'}
+              </button>
+            ) : (
+              <button key="next" type="submit" data-testid="checkout-next-btn" className="btn-primary flex-1 py-3!">
+                Next
+              </button>
+            )}
+          </div>
+        </form>
+
+        <OrderSummary items={items} fee={shipping.fee} total={totalCents / 100} />
       </div>
     </div>
   );

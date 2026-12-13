@@ -26,7 +26,7 @@ test('category tile filters, and a second click clears it', async ({ page }) => 
   await tile.click();
   await expect(page).toHaveURL(/category=cat-books/);
   await expect(page).toHaveURL(/sort=price_asc/);
-  await expect(page.getByTestId('category-filter')).toHaveValue('cat-books');
+  await expect(page.getByTestId('category-option-cat-books')).toBeChecked();
   await expect(tile).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('product-card')).toHaveCount(2);
   await tile.click();

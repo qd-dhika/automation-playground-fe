@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchAdminUsers, updateAdminUser, deleteAdminUser } from '../../api/admin';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Pagination } from '../../components/Pagination';
 import { Spinner } from '../../components/Spinner';
 
@@ -9,6 +10,7 @@ export function AdminUsers() {
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin-users', { search, page }],
@@ -114,9 +116,7 @@ export function AdminUsers() {
                     )}
                     {!user.deletedAt && (
                       <button
-                        onClick={() => {
-                          if (confirm('Delete this user?')) deleteMutation.mutate(user.id);
-                        }}
+                        onClick={() => setDeletingId(user.id)}
                         data-testid={`admin-user-delete-btn-${user.id}`}
                         className="text-xs font-semibold text-[#8f2f2f] hover:underline"
                       >
@@ -135,6 +135,15 @@ export function AdminUsers() {
           </p>
         )}
       </div>
+
+      <ConfirmDialog
+        open={deletingId !== null}
+        title="Delete user"
+        message="Delete this user?"
+        confirmLabel="Delete"
+        onConfirm={() => { deleteMutation.mutate(deletingId!); setDeletingId(null); }}
+        onCancel={() => setDeletingId(null)}
+      />
 
       {data && (
         <Pagination

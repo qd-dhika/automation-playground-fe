@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { getOrderById } from '../api/orders';
+import { downloadInvoice, getOrderById, PAYMENTS, SHIPPING } from '../api/orders';
+import { useToast } from '../store/toast';
 import { Spinner } from '../components/Spinner';
 import { ProductImage } from '../components/ProductImage';
 import { EmptyState } from '../components/EmptyState';
@@ -13,6 +15,19 @@ export function OrderDetailPage() {
     queryFn: () => getOrderById(id!),
     enabled: !!id,
   });
+  const showToast = useToast((s) => s.show);
+  const [downloading, setDownloading] = useState(false);
+
+  async function getInvoice() {
+    setDownloading(true);
+    try {
+      await downloadInvoice(id!);
+    } catch {
+      showToast('Could not download the invoice.', 'error');
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   if (isLoading) return <Spinner />;
 
@@ -26,10 +41,22 @@ export function OrderDetailPage() {
     );
   }
 
+  const shipping = SHIPPING.find((s) => s.id === order.shippingMethod)?.label ?? order.shippingMethod;
+  const fee = Number(order.shippingFee);
+  // A plain calendar day: formatted in UTC so no time zone moves it to the day before
+  const deliveryDate = order.deliveryDate
+    ? new Date(order.deliveryDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+    : 'Not chosen';
+
   return (
     <div data-testid="order-detail-page" className="mx-auto max-w-3xl">
       <Link to="/orders" className="text-sm font-medium text-primary hover:underline">← Back to Orders</Link>
-      <h1 className="page-title my-4 wrap-anywhere">Order #{order.id.slice(0, 8)}</h1>
+      <div className="my-4 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="page-title wrap-anywhere">Order #{order.id.slice(0, 8)}</h1>
+        <button type="button" data-testid="order-invoice-btn" onClick={getInvoice} disabled={downloading} className="btn-soft">
+          {downloading ? 'Downloading...' : 'Download invoice'}
+        </button>
+      </div>
 
       <div className="card mb-6 grid gap-5 p-5 *:min-w-0 sm:grid-cols-2">
         <div>
@@ -47,6 +74,18 @@ export function OrderDetailPage() {
         <div>
           <p className="text-sm text-slate-500">Shipping Address</p>
           <p data-testid="order-detail-address" className="mt-1 text-sm wrap-anywhere">{order.shippingAddress}</p>
+        </div>
+        <div>
+          <p className="text-sm text-slate-500">Shipping</p>
+          <p data-testid="order-detail-shipping" className="mt-1 font-semibold">{shipping} ({fee ? money(fee) : 'free'})</p>
+        </div>
+        <div>
+          <p className="text-sm text-slate-500">Delivery Date</p>
+          <p data-testid="order-detail-delivery-date" className="mt-1 font-semibold">{deliveryDate}</p>
+        </div>
+        <div>
+          <p className="text-sm text-slate-500">Payment</p>
+          <p data-testid="order-detail-payment" className="mt-1 font-semibold">{PAYMENTS.find((m) => m.id === order.paymentMethod)?.label ?? order.paymentMethod}</p>
         </div>
       </div>
 

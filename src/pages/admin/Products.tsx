@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchAdminProducts, createAdminProduct, updateAdminProduct, deleteAdminProduct, uploadProductImage } from '../../api/admin';
 import { fetchCategories } from '../../api/products';
 import { Modal } from '../../components/Modal';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Pagination } from '../../components/Pagination';
 import { Spinner } from '../../components/Spinner';
 import { ProductImage } from '../../components/ProductImage';
@@ -23,6 +24,7 @@ export function AdminProducts() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<ProductForm>(emptyForm);
   const [formError, setFormError] = useState('');
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin-products', { search, page }],
@@ -176,7 +178,7 @@ export function AdminProducts() {
                     </button>
                     {!product.deletedAt && (
                       <button
-                        onClick={() => { if (confirm('Delete this product?')) deleteMutation.mutate(product.id); }}
+                        onClick={() => setDeletingId(product.id)}
                         data-testid="admin-product-delete-btn"
                         className="text-xs font-semibold text-[#8f2f2f] hover:underline"
                       >
@@ -195,6 +197,15 @@ export function AdminProducts() {
       </div>
 
       {data && <Pagination currentPage={page} totalPages={data.meta.totalPages} onPageChange={setPage} />}
+
+      <ConfirmDialog
+        open={deletingId !== null}
+        title="Delete product"
+        message="Delete this product?"
+        confirmLabel="Delete"
+        onConfirm={() => { deleteMutation.mutate(deletingId!); setDeletingId(null); }}
+        onCancel={() => setDeletingId(null)}
+      />
 
       {/* Create/Edit Modal */}
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={editingId ? 'Edit Product' : 'Add Product'} testId="product-modal">

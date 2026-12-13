@@ -96,6 +96,10 @@ export function Register() {
         >
           {loading ? 'Creating account...' : 'Create Account'}
         </button>
+        <p className="text-center text-xs text-slate-500">
+          By creating an account you agree to the{' '}
+          <a href="/terms" target="_blank" rel="noreferrer" data-testid="terms-link" className="font-semibold text-primary hover:underline">Terms</a>.
+        </p>
         <p className="text-center text-sm text-slate-500">
           Already have an account?{' '}
           <Link to="/login" data-testid="register-login-link" className="font-semibold text-primary hover:underline">Login</Link>
