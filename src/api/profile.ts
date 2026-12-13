@@ -5,7 +5,13 @@ export interface Profile {
   name: string;
   email: string;
   role: string;
+  avatarUrl: string | null;
   createdAt?: string;
+}
+
+export async function uploadAvatar(file: File): Promise<Profile> {
+  const res = await apiClient.post('/profile/avatar', file, { headers: { 'Content-Type': file.type } });
+  return res.data.data;
 }
 
 export async function getProfile(): Promise<Profile> {

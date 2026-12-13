@@ -14,6 +14,9 @@ import { CheckoutPage } from './pages/CheckoutPage';
 import { OrdersPage } from './pages/OrdersPage';
 import { OrderDetailPage } from './pages/OrderDetailPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { PaymentFrame } from './pages/PaymentFrame';
+import { Terms } from './pages/Terms';
+import { ToastHost } from './components/ToastHost';
 import { AdminDashboard } from './pages/admin/Dashboard';
 import { AdminProducts } from './pages/admin/Products';
 import { AdminUsers } from './pages/admin/AdminUsersPage';
@@ -24,11 +27,15 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <Routes>
+          {/* Shown inside an iframe on the checkout page, so it has no header or footer */}
+          <Route path="/pay" element={<PaymentFrame />} />
+
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
             <Route path="/products/:id" element={<ProductDetail />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/terms" element={<Terms />} />
 
             <Route element={<PrivateRoute />}>
               <Route path="/cart" element={<Cart />} />
@@ -48,6 +55,7 @@ export default function App() {
             </Route>
           </Route>
         </Routes>
+        <ToastHost />
       </BrowserRouter>
     </QueryClientProvider>
   );

@@ -46,6 +46,7 @@ export async function mockApi(page: Page, opts: MockOptions = {}) {
     name: opts.userName ?? (role === 'admin' ? 'Admin User' : 'Regular User'),
     email: `${role}@example.com`,
     role: role === 'admin' ? 'admin' : 'user',
+    avatarUrl: null as string | null,
   };
 
   if (role !== 'guest') {
@@ -60,6 +61,7 @@ export async function mockApi(page: Page, opts: MockOptions = {}) {
   const order = {
     id: 'order-0001-abcd', total: '39.98', status: 'pending', shippingAddress: 'Jl. Test 1',
     createdAt: '2026-01-02T00:00:00.000Z', items: [item], user,
+    shippingMethod: 'regular', shippingFee: '0', deliveryDate: null as string | null, paymentMethod: 'cod',
   };
 
   await page.route('**/api/**', async (route: Route) => {
@@ -70,16 +72,35 @@ export async function mockApi(page: Page, opts: MockOptions = {}) {
     const send = (data: unknown, extra: object = {}) => route.fulfill({ json: { data, ...extra } });
     const paged = <T>(rows: T[]) => send(rows.slice((pageNo - 1) * limit, pageNo * limit), { meta: meta(rows.length, pageNo, limit) });
 
+    const method = route.request().method();
     if (path === '/categories') return send(categories);
     if (path === '/products' || path === '/admin/products') {
-      const search = (url.searchParams.get('search') ?? '').toLowerCase();
-      const categoryId = url.searchParams.get('categoryId');
-      return paged(list.filter((p) => p.name.toLowerCase().includes(search) && (!categoryId || p.category.id === categoryId)));
+      if (method !== 'GET') return send(list[0]);
+      const q = url.searchParams;
+      const search = (q.get('search') ?? '').toLowerCase();
+      const ids = q.get('categoryId')?.split(',');
+      const min = Number(q.get('minPrice') ?? 0);
+      const max = Number(q.get('maxPrice') ?? Infinity);
+      const rows = list.filter((p) =>
+        p.name.toLowerCase().includes(search) && (!ids || ids.includes(p.category.id)) &&
+        Number(p.price) >= min && Number(p.price) <= max && (q.get('inStock') !== 'true' || p.stock > 0));
+      const sort = q.get('sort');
+      if (sort === 'name_asc' || sort === 'name_desc') rows.sort((a, b) => a.name.localeCompare(b.name) * (sort === 'name_asc' ? 1 : -1));
+      if (sort === 'price_asc' || sort === 'price_desc') rows.sort((a, b) => (Number(a.price) - Number(b.price)) * (sort === 'price_asc' ? 1 : -1));
+      return paged(rows);
     }
     if (path.startsWith('/products/')) return send(list.find((p) => path.endsWith(`/${p.id}`)) ?? list[0]);
-    if (path === '/cart') return send([item]);
-    if (path === '/orders') return paged([order]);
+    if (path.startsWith('/admin/products/') || path.startsWith('/admin/users/')) return send({});
+    if (path === '/cart') return send(method === 'GET' ? [item] : item);
+    if (path.startsWith('/cart/')) return send(item);
+    if (path === '/orders') {
+      if (method === 'POST') return route.fulfill({ status: 201, json: { data: order } });
+      const status = url.searchParams.get('status');
+      return paged(!status || status === order.status ? [order] : []);
+    }
+    if (path.endsWith('/invoice')) return route.fulfill({ contentType: 'application/pdf', body: '%PDF-1.4 test' });
     if (path.startsWith('/orders/')) return send(order);
+    if (path === '/profile/avatar') return send({ ...user, avatarUrl: '/favicon.svg' });
     if (path === '/profile') return send(user);
     if (path === '/admin/stats') return send({ totalUsers: 2, totalProducts: list.length, totalOrders: 1, totalRevenue: '39.98' });
     if (path === '/admin/users') {

@@ -28,7 +28,7 @@ export function CheckoutPage() {
     setPlacing(true);
     setError('');
     try {
-      const order = await createOrder(address.trim());
+      const order = await createOrder({ shippingAddress: address.trim(), shippingMethod: 'regular', paymentMethod: 'cod' });
       navigate(`/orders/${order.id}`);
       for (const key of ['cart', 'orders', 'products', 'product']) queryClient.invalidateQueries({ queryKey: [key] });
     } catch (err) {

@@ -15,6 +15,7 @@ export async function fetchCategories(): Promise<Category[]> {
 
 export async function fetchProducts(params: {
   search?: string; categoryId?: string; sort?: string; page?: number; limit?: number;
+  minPrice?: number; maxPrice?: number; inStock?: boolean;
 }): Promise<{ data: Product[]; meta: PaginationMeta }> {
   const res = await apiClient.get('/products', { params });
   return { data: res.data.data, meta: res.data.meta };
