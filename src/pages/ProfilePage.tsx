@@ -36,8 +36,11 @@ export function ProfilePage() {
   const savedName = profile?.name;
   const savedEmail = profile?.email;
   useEffect(() => {
+    // The form is a local copy of the saved profile, filled in once it has loaded
+    /* eslint-disable react-hooks/set-state-in-effect */
     if (savedName !== undefined) setName(savedName);
     if (savedEmail !== undefined) setEmail(savedEmail);
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, [savedName, savedEmail]);
 
   const updateMutation = useMutation({
