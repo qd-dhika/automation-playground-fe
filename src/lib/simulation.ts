@@ -9,7 +9,8 @@ export interface Simulation {
 
 // The same limits the API applies; anything else is left out
 const valid = {
-  delay: (v: string | null) => (v && /^\d+$/.test(v) ? v : undefined),
+  // The server caps a delay at 5000 ms, so the banner must not claim more
+  delay: (v: string | null) => (v && /^\d+$/.test(v) ? String(Math.min(Number(v), 5000)) : undefined),
   fail: (v: string | null) => (v && (v.toLowerCase() === 'random' || (/^\d{3}$/.test(v) && Number(v) >= 400 && Number(v) <= 599)) ? v.toLowerCase() : undefined),
 };
 

@@ -388,7 +388,7 @@ export function Guide() {
         <h3 className="font-semibold">Slow and failing requests</h3>
         <p>
           Add <C>?delay=2000</C> (milliseconds, up to 5000) or <C>?fail=503</C> (any status from 400 to 599, or <C>random</C>) to the address of any page, and every API
-          request of that page is slowed or refused. The banner <T>sim-banner</T> shows what is on, <T>sim-off-btn</T> or <C>?simulate=off</C> turns it off.
+          request is slowed or refused. The setting stays for the whole browser tab, also after a reload, until you turn it off with <T>sim-off-btn</T> in the banner (<T>sim-banner</T>) or with <C>?simulate=off</C>. The payment page and the Lab are never simulated. A link with <C>?fail=401</C> therefore logs you out and refuses the next login in that tab until you turn it off.
           The same two parameters work on API calls (also as headers <C>X-Simulate-Delay</C> and <C>X-Simulate-Fail</C>); simulated answers carry the header{' '}
           <C>X-Simulated: true</C>. Health, version and the API docs are never simulated. Use it to practise loading states, error states, retries and timeouts.
         </p>

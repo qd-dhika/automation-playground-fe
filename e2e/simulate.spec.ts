@@ -129,3 +129,19 @@ test('the Lab and the payment page are left out', async ({ page }) => {
   await page.goto('/pay');
   await expect(page.getByTestId('sim-banner')).toHaveCount(0);
 });
+
+test('a delay above what the server allows is shown and sent as 5000', async ({ page }) => {
+  const seen = await setup(page);
+  await page.goto('/?delay=999999');
+  await expect(page.getByTestId('sim-banner')).toHaveText(/delay 5000 ms/);
+  await expect.poll(() => seen.length).toBeGreaterThan(0);
+  expect(seen.every((u) => u.searchParams.get('delay') === '5000')).toBe(true);
+});
+
+test('the banner is also on the admin pages, where Turn off works', async ({ page }) => {
+  await mockApi(page, { as: 'admin' });
+  await page.goto('/admin?delay=100');
+  await expect(page.getByTestId('sim-banner')).toBeVisible();
+  await page.getByTestId('sim-off-btn').click();
+  await expect(page.getByTestId('sim-banner')).toHaveCount(0);
+});
