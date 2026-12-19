@@ -3,7 +3,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN VITE_API_URL=/api npm run build
+ARG APP_COMMIT=
+RUN VITE_API_URL=/api APP_COMMIT=$APP_COMMIT npm run build
 
 FROM nginx:1.27-alpine
 COPY --from=build /app/dist /usr/share/nginx/html

@@ -116,3 +116,9 @@ test('the header keeps the logo, categories and guide link on one line at 360px'
   expect(Math.abs((await middle('category-menu-btn')) - logo)).toBeLessThan(8);
   expect(Math.abs((await middle('panduan-link')) - logo)).toBeLessThan(8);
 });
+
+test('the footer shows the version of this build', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/');
+  await expect(page.getByTestId('footer').getByTestId('app-version')).toHaveText(/^v\d+\.\d+\.\d+( \(\w+\))?$/);
+});
