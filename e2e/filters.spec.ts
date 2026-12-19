@@ -76,6 +76,9 @@ test('the price range applies with the button or Enter and starts from page 1', 
   await page.getByTestId('price-max').fill('');
   await page.getByTestId('price-max').press('Enter');
   await expect(page).toHaveURL(/\/\?min=30$/);
+  // The address changes before the page does. Going back in that gap would skip the page showing
+  // the new range, and the box would keep what was typed.
+  await expect(page.getByTestId('product-card')).not.toHaveCount(2);
   await page.goBack();
   await expect(page.getByTestId('price-max')).toHaveValue('50');
 });
