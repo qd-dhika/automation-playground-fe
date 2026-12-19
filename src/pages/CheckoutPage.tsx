@@ -1,8 +1,10 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchCart, type CartItem } from '../api/cart';
+import { validateCoupon } from '../api/coupons';
 import { createOrder, PAYMENTS, SHIPPING, type PaymentMethod, type ShippingMethod } from '../api/orders';
+import { CouponBox, type AppliedCoupon } from '../components/checkout/CouponBox';
 import { CardPayment } from '../components/checkout/CardPayment';
 import { deliveryWindow } from '../components/checkout/dates';
 import { OptionRow } from '../components/checkout/OptionRow';
@@ -36,10 +38,16 @@ export function CheckoutPage() {
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState('');
   const busy = useRef(false);
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+  const [couponMessage, setCouponMessage] = useState<{ text: string; ok: boolean } | null>(null);
 
   const { data: items, isLoading } = useQuery({ queryKey: ['cart'], queryFn: fetchCart });
   const shipping = SHIPPING.find((s) => s.id === shippingMethod)!;
-  const totalCents = cartCents(items ?? []) + shipping.fee * 100;
+  const subtotalCents = cartCents(items ?? []);
+  // A coupon checked against another subtotal is not trusted until it has been checked again
+  const couponOk = !coupon || (coupon.fresh && coupon.cents === subtotalCents);
+  const discountCents = coupon && coupon.cents === subtotalCents ? Math.round(coupon.discount * 100) : 0;
+  const totalCents = Math.max(0, subtotalCents + shipping.fee * 100 - discountCents);
   const paid = paidCents === totalCents;
   const paymentOk = paymentMethod !== 'card' || paid;
   const window30 = deliveryWindow();
@@ -50,7 +58,27 @@ export function CheckoutPage() {
   // The cart can change under the review step
   if (step === 'review' && !paymentOk && !placing) setStep('payment');
 
+  // Back on the review step, or a cart that changed under it: ask the server again
+  useEffect(() => {
+    if (!coupon || step !== 'review' || (coupon.fresh && coupon.cents === subtotalCents)) return;
+    let current = true;
+    validateCoupon(coupon.code, subtotalCents / 100).then(
+      (result) => {
+        if (!current) return;
+        setCoupon({ code: result.code, discount: result.discount, cents: subtotalCents, fresh: true });
+        setCouponMessage({ text: `${result.code} applied: -${money(result.discount)}`, ok: true });
+      },
+      (err) => {
+        if (!current) return;
+        setCoupon(null);
+        setCouponMessage({ text: `${coupon.code} was removed: ${apiError(err, 'it could not be checked')}`, ok: false });
+      },
+    );
+    return () => { current = false; };
+  }, [coupon, step, subtotalCents]);
+
   function goTo(next: Step) {
+    setCoupon((c) => c && { ...c, fresh: false });
     setStepError('');
     setError('');
     setStep(next);
@@ -61,6 +89,7 @@ export function CheckoutPage() {
     if (step === 'shipping' && deliveryDate && (deliveryDate < window30.min || deliveryDate > lastDate))
       return sameDay ? 'Same day delivery is for today only. Pick today or leave the date empty' : 'Choose a date from today up to 30 days ahead';
     if (step === 'payment' && !paymentOk) return 'Pay with the card form before continuing';
+    if (step === 'review' && !couponOk) return 'Checking your coupon, try again in a moment';
     if (step === 'review' && !accepted) return 'Please accept the Terms & Conditions';
     return '';
   }
@@ -83,6 +112,7 @@ export function CheckoutPage() {
         shippingMethod,
         ...(deliveryDate && { deliveryDate }),
         paymentMethod,
+        ...(coupon && { couponCode: coupon.code }),
       });
       showToast('Order placed');
       // Replaced, so that Back does not return to a checkout that is already done
@@ -91,6 +121,8 @@ export function CheckoutPage() {
       for (const key of ['cart', 'orders', 'products', 'product']) queryClient.invalidateQueries({ queryKey: [key] });
     } catch (err) {
       setError(apiError(err, 'Failed to place order'));
+      // The coupon may be the reason: check it again
+      setCoupon((c) => c && { ...c, fresh: false });
       setPlacing(false);
     } finally {
       busy.current = false;
@@ -228,6 +260,14 @@ export function CheckoutPage() {
                     <dd data-testid="review-payment">{PAYMENTS.find((p) => p.id === paymentMethod)!.label}{paymentMethod === 'card' && ' (paid)'}</dd>
                   </div>
                 </dl>
+                <CouponBox
+                  applied={coupon}
+                  subtotalCents={subtotalCents}
+                  message={couponMessage}
+                  onApplied={setCoupon}
+                  onRemove={() => { setCoupon(null); setCouponMessage(null); }}
+                  onMessage={setCouponMessage}
+                />
                 <div className="mt-4 flex items-start gap-2 text-sm">
                   <input
                     id="terms"
@@ -266,7 +306,7 @@ export function CheckoutPage() {
           </div>
         </form>
 
-        <OrderSummary items={items} fee={shipping.fee} total={totalCents / 100} />
+        <OrderSummary items={items} fee={shipping.fee} discount={discountCents / 100} total={totalCents / 100} />
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { getSimulation, simulationApplies } from '../lib/simulation';
 
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -8,6 +9,10 @@ export const apiClient = axios.create({
 apiClient.interceptors.request.use((config) => {
   const token = localStorage.getItem('accessToken');
   if (token) config.headers.Authorization = `Bearer ${token}`;
+  if (simulationApplies()) {
+    const { delay, fail } = getSimulation();
+    if (delay || fail) config.params = { ...config.params, ...(delay && { delay }), ...(fail && { fail }) };
+  }
   return config;
 });
 

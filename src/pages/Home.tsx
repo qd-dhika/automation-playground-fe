@@ -12,13 +12,13 @@ import { useProductFilters, type Sort } from '../lib/useProductFilters';
 
 export function Home() {
   const { setFilters, ...filters } = useProductFilters();
-  const { search, min, max, inStock, sort, page } = filters;
+  const { search, min, max, inStock, minRating, sort, page } = filters;
 
   const { data: categories } = useQuery({ queryKey: ['categories'], queryFn: fetchCategories });
   // An old or hand-typed category id would list nothing, so it is ignored
   const categoryIds = categories ? filters.categoryIds.filter((id) => categories.some((cat) => cat.id === id)) : filters.categoryIds;
 
-  const params = { search, categoryId: categoryIds.join(',') || undefined, minPrice: min, maxPrice: max, inStock: inStock || undefined, sort, page };
+  const params = { search, categoryId: categoryIds.join(',') || undefined, minPrice: min, maxPrice: max, inStock: inStock || undefined, minRating, sort, page };
   const { data, isLoading, isError } = useQuery({
     queryKey: ['products', params],
     queryFn: () => fetchProducts({ ...params, limit: 8 }),
@@ -44,6 +44,7 @@ export function Home() {
           <option value="price_desc">Price: High to Low</option>
           <option value="name_asc">Name: A to Z</option>
           <option value="name_desc">Name: Z to A</option>
+          <option value="rating">Rating</option>
         </select>
       </div>
 
@@ -71,6 +72,8 @@ export function Home() {
             stock={product.stock}
             imageUrl={product.imageUrl}
             category={product.category.name}
+            ratingAverage={product.ratingAverage}
+            reviewCount={product.reviewCount}
           />
         ))}
       </div>

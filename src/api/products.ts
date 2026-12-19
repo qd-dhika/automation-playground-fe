@@ -5,6 +5,8 @@ export interface Product {
   id: string; name: string; description: string;
   price: string; stock: number; imageUrl: string | null;
   category: Category; createdAt: string;
+  /** One decimal, null while nobody has reviewed the product */
+  ratingAverage: number | null; reviewCount: number;
 }
 export interface PaginationMeta { page: number; limit: number; total: number; totalPages: number; }
 
@@ -15,7 +17,7 @@ export async function fetchCategories(): Promise<Category[]> {
 
 export async function fetchProducts(params: {
   search?: string; categoryId?: string; sort?: string; page?: number; limit?: number;
-  minPrice?: number; maxPrice?: number; inStock?: boolean;
+  minPrice?: number; maxPrice?: number; inStock?: boolean; minRating?: number;
 }): Promise<{ data: Product[]; meta: PaginationMeta }> {
   const res = await apiClient.get('/products', { params });
   return { data: res.data.data, meta: res.data.meta };

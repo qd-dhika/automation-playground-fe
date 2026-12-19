@@ -43,6 +43,7 @@ export function OrderDetailPage() {
 
   const shipping = SHIPPING.find((s) => s.id === order.shippingMethod)?.label ?? order.shippingMethod;
   const fee = Number(order.shippingFee);
+  const discount = Number(order.discount ?? 0);
   // A plain calendar day: formatted in UTC so no time zone moves it to the day before
   const deliveryDate = order.deliveryDate
     ? calendarDate(order.deliveryDate)
@@ -71,6 +72,12 @@ export function OrderDetailPage() {
           <p className="text-sm text-slate-500">Total</p>
           <p data-testid="order-detail-total" className="mt-1 text-xl font-bold">{money(order.total)}</p>
         </div>
+        {discount > 0 && (
+          <div>
+            <p className="text-sm text-slate-500">Discount{order.couponCode ? ` (${order.couponCode})` : ''}</p>
+            <p data-testid="order-detail-discount" className="mt-1 font-semibold">-{money(discount)}</p>
+          </div>
+        )}
         <div>
           <p className="text-sm text-slate-500">Shipping Address</p>
           <p data-testid="order-detail-address" className="mt-1 text-sm wrap-anywhere">{order.shippingAddress}</p>

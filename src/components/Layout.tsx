@@ -1,9 +1,11 @@
 import { Link, Outlet } from 'react-router-dom';
 import { Navbar } from './Navbar';
+import { SimulationBanner } from './SimulationBanner';
 
 export function Layout() {
   return (
     <div className="flex min-h-screen flex-col">
+      <SimulationBanner />
       <Navbar />
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:py-6">
         <Outlet />

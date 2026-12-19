@@ -16,6 +16,8 @@ export interface Order {
   shippingFee: string;
   deliveryDate: string | null;
   paymentMethod: PaymentMethod;
+  couponCode?: string | null;
+  discount?: string;
   createdAt: string;
   items?: OrderItem[];
 }
@@ -41,6 +43,7 @@ export interface NewOrder {
   shippingMethod: ShippingMethod;
   deliveryDate?: string;
   paymentMethod: PaymentMethod;
+  couponCode?: string;
 }
 
 export interface PaginationMeta {

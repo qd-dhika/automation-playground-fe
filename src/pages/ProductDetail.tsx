@@ -9,6 +9,8 @@ import { Spinner } from '../components/Spinner';
 import { ProductImage } from '../components/ProductImage';
 import { apiError, money } from '../lib/format';
 import { categoryStyle } from '../lib/categoryStyle';
+import { StarRating } from '../components/StarRating';
+import { ProductReviews } from '../components/ProductReviews';
 
 export function ProductDetail() {
   const { id } = useParams<{ id: string }>();
@@ -57,6 +59,7 @@ export function ProductDetail() {
         <div className="flex min-w-0 flex-col justify-center gap-4">
           <span data-testid="product-detail-category" className="badge self-start" style={categoryStyle(product.category.name)}>{product.category.name}</span>
           <h1 data-testid="product-name" className="page-title wrap-anywhere">{product.name}</h1>
+          <a href="#reviews-heading" className="self-start"><StarRating testId="product-detail-rating" value={product.ratingAverage} count={product.reviewCount} size="lg" /></a>
           <p data-testid="product-price" className="text-3xl font-bold">{money(product.price)}</p>
           <p data-testid="product-description" className="text-slate-600 wrap-anywhere">{product.description}</p>
           <p data-testid="product-detail-stock" className={`text-sm font-semibold ${product.stock > 0 ? 'text-[#3f5f32]' : 'text-[#8f2f2f]'}`}>
@@ -86,6 +89,8 @@ export function ProductDetail() {
           </button>
         </div>
       </div>
+
+      <ProductReviews productId={product.id} />
     </div>
   );
 }

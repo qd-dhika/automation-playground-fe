@@ -3,6 +3,12 @@
 The version is in `package.json` and shown in the footer. A release is a git tag `vX.Y.Z` that matches it; the tag builds the image `ghcr.io/qd-dhika/automation-playground-fe:X.Y.Z`.
 Patch = fix, minor = new feature, major = a change that breaks existing test scripts (for example a changed flow).
 
+## 1.2.0
+- Coupon box on the checkout review step, discount on the order page.
+- Reviews and star ratings on product pages, rating on product cards, rating filter and sort.
+- Simulation mode: `?delay=` and `?fail=` on any page, with a banner to turn it off.
+- Guide section for all three.
+
 ## 1.1.0
 - The Lab at `/lab`: 15 practice exercises, no login needed, nothing sent to the server.
   - Interactions: drag and drop, slider, date picker, hover tooltip, alert / confirm / prompt, new window.

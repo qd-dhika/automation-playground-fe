@@ -32,7 +32,7 @@ function Checkbox({ checked, onCheck, ...props }: InputHTMLAttributes<HTMLInputE
 }
 
 export function FilterPanel({ categories, filters, onChange, onToggleCategory }: Props) {
-  const { categoryIds, min, max, inStock } = filters;
+  const { categoryIds, min, max, inStock, minRating } = filters;
 
   function applyPrice(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -68,13 +68,26 @@ export function FilterPanel({ categories, filters, onChange, onToggleCategory }:
           <button type="submit" data-testid="price-apply" className="btn-soft py-1.5!">Apply</button>
         </form>
         <label className={check}>
+          <span className="text-sm text-muted">Minimum rating</span>
+          <select
+            data-testid="rating-filter"
+            value={minRating ?? ''}
+            onChange={(e) => onChange({ minRating: e.target.value ? Number(e.target.value) : undefined })}
+            className="input w-auto! py-1.5!"
+          >
+            <option value="">Any rating</option>
+            {[4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}+ stars</option>)}
+            <option value="5">5 stars</option>
+          </select>
+        </label>
+        <label className={check}>
           <Checkbox data-testid="in-stock-only" checked={inStock} onCheck={(on) => onChange({ inStock: on })} />
           In stock only
         </label>
         <button
           type="button"
           data-testid="filters-reset"
-          onClick={() => onChange({ categoryIds: [], min: undefined, max: undefined, inStock: false })}
+          onClick={() => onChange({ categoryIds: [], min: undefined, max: undefined, inStock: false, minRating: undefined })}
           className="text-sm font-semibold text-primary hover:underline sm:ml-auto"
         >
           Reset filters

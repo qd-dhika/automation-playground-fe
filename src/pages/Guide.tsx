@@ -68,6 +68,7 @@ const CONTENTS = [
   ['intermediate', 'Intermediate practice'],
   ['advanced', 'Advanced practice'],
   ['api', 'API'],
+  ['shop-features', 'Coupons, reviews, slow mode'],
   ['lab', 'Lab'],
   ['demo-admin', 'Demo admin'],
   ['limits', 'Reset & request limits'],
@@ -354,6 +355,43 @@ export function Guide() {
             ['A broken or unexpected request body', '400, not 500'],
           ]}
         />
+      </Section>
+
+      <Section id="shop-features" title="Coupons, reviews and slow mode">
+        <h3 className="font-semibold">Coupons</h3>
+        <p>
+          On the review step of the checkout, type a code in <T>coupon-input</T> and click <T>coupon-apply-btn</T>. The result is in{' '}
+          <T>coupon-message</T>, the applied code in <T>coupon-applied</T> (remove it with <T>coupon-remove-btn</T>) and the discount in{' '}
+          <T>checkout-discount</T>. The discount applies to the items only, not to shipping.
+        </p>
+        <Table
+          head={['Code', 'Rule', 'What it practises']}
+          rows={[
+            [<C>WELCOME10</C>, '10% off', 'Happy path'],
+            [<C>SAVE5</C>, '$5 off, minimum order $30', 'Minimum order'],
+            [<C>BIG20</C>, '20% off, minimum order $100', 'Minimum order, bigger carts'],
+            [<C>ONCE50</C>, '50% off, can be used once', 'Used up (it comes back after the nightly reset)'],
+            [<C>EXPIRED15</C>, 'Expired', 'Error message "Coupon has expired"'],
+            [<C>OFFLINE25</C>, 'Switched off', 'Error message "Coupon is not active"'],
+          ]}
+        />
+        <p>Codes are not case sensitive. The same rules are available as an API: <C>POST /api/coupons/validate</C> and <C>couponCode</C> in <C>POST /api/orders</C>.</p>
+
+        <h3 className="font-semibold">Reviews and ratings</h3>
+        <p>
+          Product pages have a <T>reviews-section</T> with a summary (<T>review-average</T>, <T>review-count</T>), a list (<T>review-item</T>), sorting (
+          <T>review-sort</T>) and pages. Logged-in users get a form (<T>review-form</T>): choose the stars (<T>{'review-rating-<n>'}</T>), write the text
+          and click <T>review-submit-btn</T>. Each user can review a product once and can edit or delete their own review. Product cards show the
+          average, and the filter panel has <T>rating-filter</T> and a "Rating" sort. The nightly reset brings back a few starter reviews.
+        </p>
+
+        <h3 className="font-semibold">Slow and failing requests</h3>
+        <p>
+          Add <C>?delay=2000</C> (milliseconds, up to 5000) or <C>?fail=503</C> (any status from 400 to 599, or <C>random</C>) to the address of any page, and every API
+          request of that page is slowed or refused. The banner <T>sim-banner</T> shows what is on, <T>sim-off-btn</T> or <C>?simulate=off</C> turns it off.
+          The same two parameters work on API calls (also as headers <C>X-Simulate-Delay</C> and <C>X-Simulate-Fail</C>); simulated answers carry the header{' '}
+          <C>X-Simulated: true</C>. Health, version and the API docs are never simulated. Use it to practise loading states, error states, retries and timeouts.
+        </p>
       </Section>
 
       <Section id="lab" title="The Lab">

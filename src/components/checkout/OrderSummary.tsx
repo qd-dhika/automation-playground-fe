@@ -2,7 +2,7 @@ import type { CartItem } from '../../api/cart';
 import { money } from '../../lib/format';
 import { ProductImage } from '../ProductImage';
 
-export function OrderSummary({ items, fee, total }: { items: CartItem[]; fee: number; total: number }) {
+export function OrderSummary({ items, fee, discount = 0, total }: { items: CartItem[]; fee: number; discount?: number; total: number }) {
   return (
     <div className="card p-5">
       <h2 className="mb-4 font-semibold">Order Summary</h2>
@@ -19,6 +19,12 @@ export function OrderSummary({ items, fee, total }: { items: CartItem[]; fee: nu
           <span>Shipping</span>
           <span data-testid="checkout-shipping-fee">{money(fee)}</span>
         </div>
+        {discount > 0 && (
+          <div className="flex justify-between text-sm text-muted">
+            <span>Discount</span>
+            <span data-testid="checkout-discount">-{money(discount)}</span>
+          </div>
+        )}
         <div className="flex justify-between text-lg font-bold">
           <span>Total</span>
           <span data-testid="checkout-total">{money(total)}</span>
