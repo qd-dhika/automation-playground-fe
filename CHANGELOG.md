@@ -3,6 +3,13 @@
 The version is in `package.json` and shown in the footer. A release is a git tag `vX.Y.Z` that matches it; the tag builds the image `ghcr.io/qd-dhika/automation-playground-fe:X.Y.Z`.
 Patch = fix, minor = new feature, major = a change that breaks existing test scripts (for example a changed flow).
 
+## 1.1.0
+- The Lab at `/lab`: 15 practice exercises, no login needed, nothing sent to the server.
+  - Interactions: drag and drop, slider, date picker, hover tooltip, alert / confirm / prompt, new window.
+  - Page structure: shadow DOM, nested iframes, ids that change on every load, file upload.
+  - Timing: delayed and hidden elements, infinite scroll, progress bar, counting text, moving button.
+- "Lab" link in the header and footer, and a Lab section in the guide.
+
 ## 1.0.0
 First numbered release.
 - New look, step-by-step checkout, filters kept in the address, practice guide at `/guide`.

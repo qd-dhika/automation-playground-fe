@@ -17,6 +17,7 @@ export function Layout() {
           </span>
           <span className="flex gap-4">
             <Link to="/guide" data-testid="panduan-link" className="font-medium text-primary hover:underline">Practice guide</Link>
+            <Link to="/lab" data-testid="lab-footer-link" className="font-medium text-primary hover:underline">Lab</Link>
             <a href="/api/docs/" target="_blank" rel="noreferrer" data-testid="api-docs-link" className="font-medium text-primary hover:underline">API docs</a>
           </span>
         </div>

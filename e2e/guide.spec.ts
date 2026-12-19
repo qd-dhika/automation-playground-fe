@@ -104,7 +104,7 @@ for (const width of [390, 1440]) {
   });
 }
 
-test('the header keeps the logo, categories and guide link on one line at 360px', async ({ page }) => {
+test('the header keeps the logo, categories, guide and Lab links on one line at 360px', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await mockApi(page, { as: 'user' });
   await page.goto('/');
@@ -115,6 +115,7 @@ test('the header keeps the logo, categories and guide link on one line at 360px'
   const logo = await middle('navbar-logo');
   expect(Math.abs((await middle('category-menu-btn')) - logo)).toBeLessThan(8);
   expect(Math.abs((await middle('panduan-link')) - logo)).toBeLessThan(8);
+  expect(Math.abs((await middle('lab-link')) - logo)).toBeLessThan(8);
 });
 
 test('the footer shows the version of this build', async ({ page }) => {

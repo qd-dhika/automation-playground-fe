@@ -17,6 +17,9 @@ import { ProfilePage } from './pages/ProfilePage';
 import { PaymentFrame } from './pages/PaymentFrame';
 import { Terms } from './pages/Terms';
 import { Guide } from './pages/Guide';
+import { LabPage } from './pages/lab/LabPage';
+import { LabFrame } from './pages/lab/LabFrame';
+import { LabPopup } from './pages/lab/LabPopup';
 import { ToastHost } from './components/ToastHost';
 import { AdminDashboard } from './pages/admin/Dashboard';
 import { AdminProducts } from './pages/admin/Products';
@@ -36,6 +39,9 @@ export default function App() {
         <Routes>
           {/* Shown inside an iframe on the checkout page, so it has no header or footer */}
           <Route path="/pay" element={<PaymentFrame />} />
+          {/* Also shown inside frames and a new window of the Lab, without header or footer */}
+          <Route path="/lab/frame/:level" element={<LabFrame />} />
+          <Route path="/lab/popup" element={<LabPopup />} />
 
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
@@ -44,6 +50,7 @@ export default function App() {
             <Route path="/register" element={<Register />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/guide" element={<Guide />} />
+            <Route path="/lab" element={<LabPage />} />
             <Route path="/panduan" element={<OldGuideAddress />} />
 
             <Route element={<PrivateRoute />}>

@@ -68,6 +68,7 @@ const CONTENTS = [
   ['intermediate', 'Intermediate practice'],
   ['advanced', 'Advanced practice'],
   ['api', 'API'],
+  ['lab', 'Lab'],
   ['demo-admin', 'Demo admin'],
   ['limits', 'Reset & request limits'],
   ['old-scripts', 'If old scripts fail'],
@@ -353,6 +354,23 @@ export function Guide() {
             ['A broken or unexpected request body', '400, not 500'],
           ]}
         />
+      </Section>
+
+      <Section id="lab" title="The Lab">
+        <p>
+          <R>/lab</R> holds small exercises for the tricky parts of test automation. No login is needed, nothing is sent to the server, and
+          every exercise says what to automate. Each card is <T>{'lab-<exercise>'}</T> and also opens by its address, for example{' '}
+          <C>/lab#progress</C>. Test ids inside a card start with the card name.
+        </p>
+        <Table
+          head={['Group', 'Practise']}
+          rows={[
+            ['Interactions', 'Drag and drop, slider, date picker, hover tooltip, alert / confirm / prompt, new window'],
+            ['Page structure', 'Shadow DOM, nested iframes, ids that change on every load, file upload'],
+            ['Timing', 'Elements that appear late, infinite scroll, a progress bar, text that keeps changing, a moving button'],
+          ]}
+        />
+        <p>Wait for a condition (<C>expect(...).toBeVisible()</C>), never for a fixed time: the delays are fixed, but your machine and the network are not.</p>
       </Section>
 
       <Section id="demo-admin" title="What the demo admin may do">

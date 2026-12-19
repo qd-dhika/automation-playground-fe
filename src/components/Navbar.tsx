@@ -7,7 +7,7 @@ import { CategoryMenu } from './CategoryMenu';
 import { HeaderSearch } from './HeaderSearch';
 
 const link = ({ isActive }: { isActive: boolean }) =>
-  `rounded-lg px-1.5 py-1.5 text-[13px] font-medium transition-colors sm:px-3 sm:py-2 sm:text-sm ${isActive ? 'bg-primary/10 text-primary' : 'text-slate-600 hover:bg-slate-100 hover:text-ink'}`;
+  `rounded-lg px-1 py-1.5 text-[13px] font-medium transition-colors sm:px-3 sm:py-2 sm:text-sm ${isActive ? 'bg-primary/10 text-primary' : 'text-slate-600 hover:bg-slate-100 hover:text-ink'}`;
 
 export function Navbar() {
   const { user, isAuthenticated, refreshToken, clearAuth } = useAuthStore();
@@ -24,7 +24,7 @@ export function Navbar() {
   return (
     <nav data-testid="navbar" className="sticky top-0 z-40 border-b border-line bg-surface">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-3 py-2 sm:px-4 sm:py-3">
-        <Link to="/" data-testid="navbar-logo" className="flex items-center gap-2 text-lg font-bold tracking-tight sm:text-xl">
+        <Link to="/" data-testid="navbar-logo" className="flex items-center gap-1.5 text-base font-bold tracking-tight sm:gap-2 sm:text-xl">
           <img src="/favicon.svg" alt="" className="h-8 w-8" />
           Shop<span className="-ml-2 text-primary">Playground</span>
         </Link>
@@ -32,6 +32,7 @@ export function Navbar() {
         <div className="flex items-center max-sm:[&_button]:px-1.5 max-sm:[&_button]:text-[13px]">
           <CategoryMenu />
           <NavLink to="/guide" data-testid="panduan-link" className={link}>Guide</NavLink>
+          <NavLink to="/lab" data-testid="lab-link" className={link}>Lab</NavLink>
         </div>
         <HeaderSearch />
         <div className="flex w-full min-w-0 flex-wrap items-center sm:w-auto sm:gap-1">
